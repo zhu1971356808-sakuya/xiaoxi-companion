@@ -1,0 +1,230 @@
+/* ==========================================================================
+   汐光浮屿 · 100% Native Dark-Gothic Deep-Sea Starlight Observatory UI
+   Zero iframe, zero white-dashboard pop-in — unified storybook diegetic UX!
+   ========================================================================== */
+
+/* Diegetic 3D Hover Reticle Tooltip (follows cursor over clickable 3D objects!) */
+.hover-reticle {
+  position: fixed; z-index: 52; pointer-events: none;
+  display: flex; align-items: center; gap: 7px;
+  padding: 6px 12px; border-radius: 99px;
+  background: rgba(8, 14, 34, 0.88);
+  border: 1px solid rgba(112, 224, 255, 0.58);
+  box-shadow: 0 8px 26px rgba(0, 0, 0, 0.55), 0 0 18px rgba(92, 225, 255, 0.25);
+  color: #f4f9ff; font-size: 12px; font-weight: 600;
+  backdrop-filter: blur(12px);
+  transform: translate(16px, -50%);
+  transition: opacity 0.14s ease;
+}
+.hover-reticle.hidden { opacity: 0; visibility: hidden; }
+.hover-reticle .hr-badge {
+  padding: 1px 6px; border-radius: 6px; font-size: 10.5px;
+  background: rgba(255, 212, 121, 0.2); border: 1px solid rgba(255, 212, 121, 0.45);
+  color: #ffe2a4;
+}
+
+/* Floating World Toast Notification */
+.world-toast-stack {
+  position: fixed; top: 88px; left: 50%; transform: translateX(-50%); z-index: 90;
+  display: flex; flex-direction: column; gap: 8px; pointer-events: none;
+}
+.world-toast {
+  padding: 9px 18px; border-radius: 99px; font-size: 12.5px; font-weight: 500;
+  background: rgba(10, 18, 42, 0.90); border: 1px solid rgba(112, 224, 255, 0.5);
+  color: #eef6ff; backdrop-filter: blur(16px);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5), 0 0 22px rgba(92, 225, 255, 0.2);
+  animation: toastIn 0.25s ease;
+}
+.world-toast.warn { border-color: rgba(255, 190, 96, 0.65); color: #ffe7b8; }
+.world-toast.err { border-color: rgba(255, 108, 148, 0.68); color: #ffd0de; }
+@keyframes toastIn { from { opacity: 0; transform: translateY(-10px); } to { opacity: 1; transform: translateY(0); } }
+
+/* Native Dark-Starlight Drawer Body (replaces white iframe completely!) */
+.drawer-body.native-body {
+  flex: 1; overflow-y: auto; overflow-x: hidden;
+  padding: 18px 20px 26px;
+  background: linear-gradient(180deg, rgba(9, 14, 34, 0.72), rgba(7, 11, 26, 0.88));
+  color: #eef5ff;
+  scrollbar-width: thin; scrollbar-color: rgba(120, 190, 255, 0.35) transparent;
+}
+.drawer-body.native-body::-webkit-scrollbar { width: 6px; }
+.drawer-body.native-body::-webkit-scrollbar-thumb { background: rgba(120, 190, 255, 0.3); border-radius: 99px; }
+
+/* Native Glass Cards, Grids, Metrics, Inputs & Buttons */
+.np-grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.np-grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.np-grid-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+.np-stack { display: flex; flex-direction: column; gap: 12px; }
+.np-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.np-between { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+
+.np-card {
+  padding: 14px 16px; border-radius: 14px;
+  background: rgba(18, 28, 60, 0.52);
+  border: 1px solid rgba(152, 200, 255, 0.18);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05);
+}
+.np-card.glow-cyan { border-color: rgba(92, 225, 255, 0.42); box-shadow: 0 0 24px rgba(92, 225, 255, 0.1); }
+.np-card.glow-gold { border-color: rgba(255, 212, 121, 0.42); box-shadow: 0 0 24px rgba(255, 212, 121, 0.1); }
+.np-card.parchment {
+  background: linear-gradient(155deg, rgba(46, 38, 30, 0.86), rgba(32, 26, 22, 0.90));
+  border: 1px solid rgba(255, 214, 146, 0.34);
+  color: #f6ead4;
+}
+
+.np-h3 { font-size: 14px; font-weight: 650; color: #f4f9ff; margin-bottom: 8px; display: flex; align-items: center; gap: 7px; }
+.np-sub { font-size: 12px; color: rgba(205, 222, 255, 0.72); line-height: 1.5; }
+.np-stat-val { font-size: 22px; font-weight: 700; color: #fff; letter-spacing: 0.3px; }
+.np-stat-lbl { font-size: 11px; color: rgba(196, 218, 255, 0.7); margin-top: 2px; }
+
+.np-bar-track { height: 7px; border-radius: 99px; background: rgba(255, 255, 255, 0.10); overflow: hidden; margin-top: 6px; }
+.np-bar-fill { height: 100%; border-radius: 99px; background: linear-gradient(90deg, #5ce1ff, #9b8cff); transition: width 0.35s ease; }
+.np-bar-fill.gold { background: linear-gradient(90deg, #ffb85c, #ffe396); }
+.np-bar-fill.pink { background: linear-gradient(90deg, #ff7ab6, #ffb2d8); }
+.np-bar-fill.green { background: linear-gradient(90deg, #34d399, #6ee7b7); }
+
+.np-btn {
+  padding: 7px 13px; border-radius: 10px; cursor: pointer;
+  border: 1px solid rgba(155, 205, 255, 0.28);
+  background: rgba(255, 255, 255, 0.08); color: #eef6ff;
+  font-size: 12.5px; font-family: inherit; font-weight: 500;
+  transition: all 0.16s ease;
+}
+.np-btn:hover { background: rgba(92, 225, 255, 0.20); border-color: rgba(112, 228, 255, 0.6); }
+.np-btn.primary {
+  background: linear-gradient(135deg, rgba(64, 152, 255, 0.55), rgba(92, 225, 255, 0.38));
+  border-color: rgba(132, 232, 255, 0.72); color: #fff;
+}
+.np-btn.primary:hover { background: linear-gradient(135deg, rgba(64, 152, 255, 0.75), rgba(92, 225, 255, 0.55)); }
+.np-btn.gold {
+  background: linear-gradient(135deg, rgba(255, 186, 86, 0.34), rgba(255, 216, 128, 0.22));
+  border-color: rgba(255, 216, 132, 0.65); color: #fff2cf;
+}
+.np-btn.danger {
+  background: rgba(255, 86, 128, 0.18); border-color: rgba(255, 110, 148, 0.45); color: #ffd2df;
+}
+.np-btn.sm { padding: 4px 9px; font-size: 11.5px; border-radius: 8px; }
+.np-btn:disabled { opacity: 0.48; cursor: not-allowed; }
+
+.np-input, .np-textarea, .np-select {
+  width: 100%; padding: 8px 11px; border-radius: 10px;
+  background: rgba(6, 11, 26, 0.72);
+  border: 1px solid rgba(145, 195, 255, 0.26);
+  color: #f2f8ff; font-size: 12.5px; font-family: inherit;
+  outline: none; transition: border-color 0.16s;
+}
+.np-input:focus, .np-textarea:focus, .np-select:focus { border-color: rgba(92, 225, 255, 0.72); }
+.np-textarea { resize: vertical; min-height: 70px; line-height: 1.5; }
+.np-select option { background: #0f1730; color: #eef6ff; }
+
+.np-chip {
+  display: inline-flex; align-items: center; gap: 4px;
+  padding: 2px 8px; border-radius: 99px; font-size: 11px;
+  background: rgba(92, 225, 255, 0.14); border: 1px solid rgba(92, 225, 255, 0.32);
+  color: #bfefff;
+}
+.np-chip.gold { background: rgba(255, 212, 121, 0.14); border-color: rgba(255, 212, 121, 0.36); color: #ffe7b2; }
+.np-chip.pink { background: rgba(255, 122, 182, 0.15); border-color: rgba(255, 122, 182, 0.36); color: #ffc8e1; }
+.np-chip.green { background: rgba(52, 211, 153, 0.15); border-color: rgba(52, 211, 153, 0.36); color: #a7f3d0; }
+
+/* Media Gallery & Bilibili Card Grids */
+.np-media-grid {
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(175px, 1fr)); gap: 11px;
+}
+.np-media-card {
+  border-radius: 12px; overflow: hidden; cursor: pointer;
+  background: rgba(12, 20, 46, 0.75); border: 1px solid rgba(152, 200, 255, 0.18);
+  transition: transform 0.18s ease, border-color 0.18s ease;
+}
+.np-media-card:hover { transform: translateY(-2px); border-color: rgba(92, 225, 255, 0.6); }
+.np-media-thumb {
+  width: 100%; aspect-ratio: 16 / 10; object-fit: cover; display: block;
+  background: rgba(8, 12, 28, 0.9);
+}
+.np-media-meta { padding: 8px 10px; }
+.np-media-title {
+  font-size: 12px; font-weight: 600; color: #f0f6ff;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.np-media-sub { font-size: 10.5px; color: rgba(190, 212, 255, 0.68); margin-top: 2px; }
+
+.np-list-item {
+  padding: 10px 12px; border-radius: 11px;
+  background: rgba(12, 19, 44, 0.56); border: 1px solid rgba(145, 195, 255, 0.14);
+}
+.np-list-item:hover { border-color: rgba(112, 220, 255, 0.35); }
+.np-log-box {
+  max-height: 360px; overflow-y: auto; padding: 10px 12px; border-radius: 11px;
+  background: rgba(4, 8, 20, 0.85); border: 1px solid rgba(135, 185, 255, 0.18);
+  font-family: ui-monospace, Consolas, monospace; font-size: 11.5px; line-height: 1.55;
+  color: #c8defc; white-space: pre-wrap; word-break: break-word;
+}
+
+/* Galgame / Visual Novel Dialogue Bar (for Cliffside Gazebo Live Chat!) */
+.vn-dialog-wrap {
+  position: fixed; left: 50%; bottom: 72px; transform: translateX(-50%); z-index: 48;
+  width: min(760px, calc(100vw - 32px));
+  border-radius: 18px; padding: 15px 18px;
+  background: linear-gradient(180deg, rgba(10, 17, 42, 0.88), rgba(7, 11, 28, 0.94));
+  border: 1px solid rgba(120, 224, 255, 0.48);
+  backdrop-filter: blur(22px);
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.62), 0 0 32px rgba(92, 225, 255, 0.16);
+  transition: transform 0.25s ease, opacity 0.22s ease;
+}
+.vn-dialog-wrap.hidden { opacity: 0; pointer-events: none; transform: translateX(-50%) translateY(20px); }
+.vn-speaker-row { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
+.vn-speaker-badge {
+  display: inline-flex; align-items: center; gap: 7px;
+  padding: 3px 11px; border-radius: 99px; font-size: 12.5px; font-weight: 650;
+  background: linear-gradient(90deg, rgba(92, 225, 255, 0.24), rgba(168, 128, 255, 0.24));
+  border: 1px solid rgba(120, 224, 255, 0.5); color: #fff;
+}
+.vn-history {
+  max-height: 155px; overflow-y: auto; margin-bottom: 10px;
+  display: flex; flex-direction: column; gap: 7px; padding-right: 4px;
+}
+.vn-msg { font-size: 13px; line-height: 1.55; padding: 7px 11px; border-radius: 11px; }
+.vn-msg.user { align-self: flex-end; background: rgba(74, 152, 255, 0.26); border: 1px solid rgba(120, 195, 255, 0.35); color: #eef7ff; max-width: 82%; }
+.vn-msg.bot { align-self: flex-start; background: rgba(255, 255, 255, 0.07); border: 1px solid rgba(255, 216, 148, 0.24); color: #f6f8ff; max-width: 88%; }
+.vn-input-row { display: flex; gap: 8px; }
+
+/* 3D Memory Constellation HUD Overlay (inside ★ 观星钟楼!) */
+.constellation-hud {
+  position: fixed; top: 108px; right: 18px; z-index: 44; width: min(360px, calc(100vw - 36px));
+  padding: 14px 16px; border-radius: 16px;
+  background: rgba(8, 14, 34, 0.88); border: 1px solid rgba(112, 224, 255, 0.48);
+  backdrop-filter: blur(18px); box-shadow: 0 18px 50px rgba(0, 0, 0, 0.55);
+}
+.constellation-hud.hidden { display: none; }
+
+/* Full-Res Dark Lightbox for Artworks & Live Phone Screen */
+.world-lightbox {
+  position: fixed; inset: 0; z-index: 80;
+  display: flex; align-items: center; justify-content: center; padding: 24px;
+  background: rgba(4, 7, 20, 0.84); backdrop-filter: blur(12px);
+}
+.world-lightbox.hidden { display: none; }
+.lightbox-card {
+  width: min(980px, 94vw); max-height: 90vh; overflow-y: auto;
+  border-radius: 18px; padding: 18px 20px;
+  background: rgba(10, 16, 38, 0.96); border: 1px solid rgba(112, 224, 255, 0.45);
+  box-shadow: 0 28px 80px rgba(0, 0, 0, 0.72);
+}
+.lightbox-img {
+  width: 100%; max-height: 62vh; object-fit: contain; border-radius: 12px;
+  background: #050814; display: block; margin-bottom: 12px;
+}
+
+/* Astrolabe Watch Button in Top-Left HUD */
+.watch-pill {
+  padding: 3px 10px; border-radius: 99px; cursor: pointer;
+  background: linear-gradient(135deg, rgba(255, 208, 114, 0.26), rgba(92, 225, 255, 0.20));
+  border: 1px solid rgba(255, 218, 136, 0.55); color: #fff3d2;
+  font-size: 11.5px; font-weight: 600; font-family: inherit;
+  transition: all 0.16s ease;
+}
+.watch-pill:hover { background: linear-gradient(135deg, rgba(255, 208, 114, 0.44), rgba(92, 225, 255, 0.34)); }
+
+@media (max-width: 820px) {
+  .np-grid-2, .np-grid-3, .np-grid-4 { grid-template-columns: 1fr; }
+}

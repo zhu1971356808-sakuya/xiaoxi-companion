@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="connect-src http://127.0.0.1:3018 http://localhost:3018; object-src 'none'; base-uri 'none'; form-action 'none'"
+    />
+    <meta name="color-scheme" content="dark" />
+    <title>大肥鱼的日常生活 · 小汐 2K 联动版</title>
+    <link rel="stylesheet" href="style.css" />
+    <script>
+      window.__weQueue = [];
+      window.wallpaperPropertyListener = {
+        applyUserProperties: (props) => window.__weQueue.push(['user', props]),
+        setPaused: (paused) => window.__weQueue.push(['paused', paused]),
+      };
+    </script>
+    <script src="local-bridge.js"></script>
+    <script src="app.js" defer></script>
+  </head>
+  <body>
+    <main id="stage" data-avoid-taskbar="true">
+      <video
+        id="videoA"
+        class="scene-video active"
+        poster="assets/poster.jpg"
+        muted
+        loop
+        playsinline
+        preload="auto"
+      ></video>
+      <video
+        id="videoB"
+        class="scene-video"
+        poster="assets/poster.jpg"
+        muted
+        loop
+        playsinline
+        preload="auto"
+      ></video>
+
+      <audio id="ambientAudio" src="assets/ambient.ogg" loop preload="auto"></audio>
+
+      <button
+        id="petHotspot"
+        type="button"
+        aria-label="轻点小汐摸摸头"
+        title="点一下摸摸小汐的头"
+      ></button>
+
+      <div id="fxLayer" aria-hidden="true"></div>
+
+      <section id="hudPill" class="dimmed" aria-label="小汐实时状态">
+        <div class="hud-row">
+          <div class="hud-identity">
+            <span id="statusDot" class="status-dot"></span>
+            <span class="hud-name">小汐</span>
+            <span id="hudMood" class="hud-mood">连接中…</span>
+          </div>
+          <span id="hudScene" class="hud-scene-tag">望窗晃尾巴</span>
+        </div>
+        <div class="hud-meters">
+          <div class="meter-wrap">
+            <span>精力</span>
+            <span class="meter-bar"><i id="energyFill" class="meter-fill"></i></span>
+            <span id="energyVal">--%</span>
+          </div>
+          <span id="secondaryVal">羁绊 --%</span>
+        </div>
+        <p id="hudReason" class="hud-reason"></p>
+      </section>
+
+      <div id="whisperToast" role="status" aria-live="polite">
+        <span id="whisperTag" class="whisper-tag">小汐心声</span>
+        <span id="whisperText" class="whisper-text"></span>
+      </div>
+
+      <aside id="actionDock" aria-label="快捷互动">
+        <div id="sceneMenu" class="scene-menu" hidden>
+          <button class="scene-chip selected" data-scene="auto" type="button">自动联动</button>
+          <button class="scene-chip" data-scene="coding" type="button">敲代码</button>
+          <button class="scene-chip" data-scene="eating" type="button">干白饭</button>
+          <button class="scene-chip" data-scene="sleeping" type="button">睡觉</button>
+          <button class="scene-chip" data-scene="staring" type="button">望窗</button>
+          <button class="scene-chip" data-scene="peeking" type="button">贴屏挥手</button>
+          <button class="scene-chip" data-scene="full" type="button">完整循环</button>
+        </div>
+        <div class="dock-bar">
+          <button id="patBtn" class="dock-btn" type="button">♡ 摸头</button>
+          <button id="feedBtn" class="dock-btn" type="button">🍚 喂白饭</button>
+          <button id="sceneToggleBtn" class="dock-btn" type="button">分镜 · 自动</button>
+          <button id="audioToggleBtn" class="dock-btn" type="button" title="切换环境音">🔊</button>
+        </div>
+      </aside>
+    </main>
+  </body>
+</html>

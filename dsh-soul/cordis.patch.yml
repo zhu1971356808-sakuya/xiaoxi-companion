@@ -1,0 +1,10 @@
+- insert:
+    - id: dsh-soul
+      name: dsh-soul
+      inject: [tools, systemPrompt, commands]
+      config:
+        enabled: false
+        memory:
+          enabled: true
+        provider: ''
+        model: ''

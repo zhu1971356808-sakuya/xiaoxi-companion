@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>汐光浮屿 · 大肥鱼观测站</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%232563eb'/%3E%3Ctext x='32' y='42' font-size='30' text-anchor='middle'%3E%F0%9F%90%8B%3C/text%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="/world/world.css" />
+  <link rel="stylesheet" href="/world/native_ui.css" />
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "/world/vendor/three/build/three.module.js",
+      "three/addons/": "/world/vendor/three/jsm/"
+    }
+  }
+  </script>
+</head>
+<body>
+  <canvas id="worldCanvas"></canvas>
+
+  <!-- Loading Veil -->
+  <div id="loadingVeil" class="loading-veil">
+    <div class="loading-card">
+      <div class="loading-crest">✦</div>
+      <h1>汐光浮屿 · 大肥鱼观测站</h1>
+      <p id="loadingSub">正在点亮哥特尖拱与深海星光...</p>
+      <div class="loading-bar-track"><div id="loadingBar" class="loading-bar-fill"></div></div>
+    </div>
+  </div>
+
+  <!-- Interior Transition Curtain -->
+  <div id="fadeCurtain" class="fade-curtain"></div>
+
+  <!-- Diegetic 3D Hover Reticle Tooltip -->
+  <div id="hoverReticle" class="hover-reticle hidden">
+    <span id="hoverIcon">✦</span>
+    <span id="hoverLabel">点击交互</span>
+    <span id="hoverBadge" class="hr-badge">左键</span>
+  </div>
+
+  <!-- Toast Stack -->
+  <div id="worldToastStack" class="world-toast-stack"></div>
+
+  <!-- Floating 3D-Projected Labels & XiaoXi Live Bubble -->
+  <div id="worldOverlay" class="world-overlay">
+    <div id="xiaoxiBubble" class="xiaoxi-bubble hidden">
+      <span class="xb-dot"></span>
+      <span id="xiaoxiBubbleText">正在海风里散步...</span>
+    </div>
+    <div id="signpostLayer" class="signpost-layer"></div>
+  </div>
+
+  <!-- Main HUD (hideable via H for pure scenic photography) -->
+  <div id="hudRoot" class="hud-root">
+    <!-- Top-Left Title, Status Pill & Native Astrolabe Watch -->
+    <div class="hud-top-left">
+      <div class="brand-pill">
+        <div class="brand-title-row">
+          <span class="brand-star">✦</span>
+          <span class="brand-name">汐光浮屿 · 大肥鱼观测站</span>
+          <span id="livePhaseChip" class="live-chip">连接中</span>
+          <span id="liveAffChip" class="aff-chip">💗 --</span>
+        </div>
+        <div class="brand-sub-row">
+          <span id="controlsHint">A/D 横版漫游 · 点击物体直控 · Space 跳跃 · E 面板 / F 进室内</span>
+          <button id="btnWatch" class="watch-pill" title="打开星象怀表总览">⌚ 星象怀表</button>
+          <button id="btnHelp" class="mini-pill" title="操作说明">?</button>
+        </div>
+      </div>
+
+      <!-- Compact Live Telemetry Ticker -->
+      <div id="liveTicker" class="live-ticker">
+        <span class="ticker-dot"></span>
+        <span id="liveTickerText">正在连线小汐的深海意识...</span>
+      </div>
+    </div>
+
+    <!-- Top-Right 2-Row Translucent Control Bar -->
+    <div class="hud-top-right">
+      <div class="ctrl-row">
+        <div class="ctrl-group" id="timeGroup">
+          <button class="ctrl-btn" data-time="realtime" title="跟随现实时间 (0)">0 实时</button>
+          <button class="ctrl-btn" data-time="dawn" title="清晨 (1)">1 清晨</button>
+          <button class="ctrl-btn" data-time="dusk" title="黄昏 (2)">2 黄昏</button>
+          <button class="ctrl-btn active" data-time="night" title="蓝调星夜 (3)">3 夜晚</button>
+        </div>
+        <div class="ctrl-group">
+          <button id="btnMoon" class="ctrl-btn active" title="切换月相 (L)">月相(L): 满月</button>
+          <button id="btnStars" class="ctrl-btn active" title="开关星空">星空: 开</button>
+          <button id="btnRoam" class="ctrl-btn active" title="活体生态漫游：小汐按实时状态自主逛小镇 (R)">活体生态: 开</button>
+          <button id="btnAudio" class="ctrl-btn" title="开关原创立体声 BGM (M)">音乐: 关</button>
+          <button id="btnHideUi" class="ctrl-btn" title="纯净赏景模式 (H)">隐藏UI</button>
+        </div>
+      </div>
+      <div class="ctrl-row">
+        <div class="ctrl-group" id="weatherGroup">
+          <span class="ctrl-label">天气(V/F1-F5):</span>
+          <button class="ctrl-btn" data-weather="clear">晴朗</button>
+          <button class="ctrl-btn" data-weather="snow_light">初雪</button>
+          <button class="ctrl-btn" data-weather="snow_heavy">大雪</button>
+          <button class="ctrl-btn" data-weather="rain_puddles">暴雨+水洼</button>
+          <button class="ctrl-btn active" data-weather="meteor_leaves">流星雨+飘叶</button>
+        </div>
+        <div class="ctrl-group" id="qualityGroup">
+          <button id="btnQuality" class="ctrl-btn" title="切换渲染画质">画质: 高</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Center-Bottom Contextual Interaction Prompt ([E] & [F]) -->
+    <div id="interactPrompt" class="interact-prompt hidden">
+      <button id="btnInteractPrimary" class="interact-btn primary">
+        <kbd>E</kbd> <span id="interactLabel">打开板块</span>
+      </button>
+      <button id="btnInteractInterior" class="interact-btn secondary hidden">
+        <kbd>F</kbd> <span id="interactInteriorLabel">进入室内 ★</span>
+      </button>
+    </div>
+
+    <!-- Bottom 9-Landmark West -> East Linear Promenade Fast-Travel Dock -->
+    <nav id="landmarkDock" class="landmark-dock" aria-label="横版长街地标传送">
+      <button class="dock-btn star" data-loc="cottage"><span class="dock-ic">★</span>鱼鱼小屋</button>
+      <button class="dock-btn" data-loc="arcade"><span class="dock-ic">🎮</span>霓虹电玩亭<span id="dotArcade" class="dock-dot"></span></button>
+      <button class="dock-btn" data-loc="mill"><span class="dock-ic">⚙️</span>水车磨坊<span id="dotMill" class="dock-dot"></span></button>
+      <button class="dock-btn star" data-loc="atelier"><span class="dock-ic">★</span>玻璃画室</button>
+      <button class="dock-btn active" data-loc="bridge"><span class="dock-ic">🌊</span>汐光拱桥</button>
+      <button class="dock-btn" data-loc="console"><span class="dock-ic">🧭</span>星盘凉亭</button>
+      <button class="dock-btn" data-loc="cafe"><span class="dock-ic">☕</span>海湾邮局</button>
+      <button class="dock-btn star" data-loc="clocktower"><span class="dock-ic">★</span>观星钟楼<span id="dotClock" class="dock-dot"></span></button>
+      <button class="dock-btn" data-loc="lighthouse"><span class="dock-ic">🗼</span>悬崖灯塔</button>
+    </nav>
+  </div>
+
+  <!-- Minimal Restore UI Pill -->
+  <button id="btnRestoreUi" class="restore-ui-pill hidden">显示 UI (H)</button>
+
+  <!-- 3D Memory Constellation HUD (inside ★ 观星钟楼!) -->
+  <div id="constellationHud" class="constellation-hud hidden">
+    <div class="np-between" style="margin-bottom:8px">
+      <div class="np-h3" style="margin:0">🌌 3D 记忆星海图谱</div>
+      <button id="btnCloseConstellation" class="icon-close">✕</button>
+    </div>
+    <div class="np-row" style="margin-bottom:8px">
+      <input id="inpConstSearch" class="np-input" style="flex:1" placeholder="搜星辰记忆关键词..." />
+      <button id="btnConstSearch" class="np-btn primary sm">定位</button>
+    </div>
+    <div id="constNodeDetail" class="np-sub">点击绕着蓝宝石光球旋转的任意一颗星辰，即可阅读并管理小汐的真实长期记忆 ✨</div>
+  </div>
+
+  <!-- Galgame / Visual Novel Live Chat Bar (悬崖灯塔海风试聊!) -->
+  <div id="vnDialogWrap" class="vn-dialog-wrap hidden">
+    <div class="vn-speaker-row">
+      <span class="vn-speaker-badge">🐟 大肥鱼 · 小汐（悬崖海景试聊）</span>
+      <div class="np-row">
+        <button id="vnResetBtn" class="np-btn sm">↺ 重置对话</button>
+        <button id="vnCloseBtn" class="icon-close">✕</button>
+      </div>
+    </div>
+    <div id="vnHistory" class="vn-history"></div>
+    <div class="vn-input-row">
+      <input id="vnInput" class="np-input" style="flex:1" placeholder="对着星海和灯塔，跟大肥鱼说点什么吧... (回车发送)" />
+      <button id="vnSendBtn" class="np-btn primary">发送 ✨</button>
+    </div>
+  </div>
+
+  <!-- Help Modal -->
+  <div id="helpModal" class="help-modal hidden">
+    <div class="help-card">
+      <div class="help-head">
+        <h3>✦ 汐光浮屿 · 沉浸漫游指南</h3>
+        <button id="btnCloseHelp" class="icon-close">✕</button>
+      </div>
+      <ul>
+        <li><b>2.5D 横版跑图</b>：<code>A / D</code> 沿哥特长街左右漫游，<code>W / S</code> 微调前后走位，<code>Space</code> 跳跃，<code>Shift</code> 奔跑，点击路面自动走过去。</li>
+        <li><b>直接点击场景物体交互</b>：点<b>大肥鱼本人</b>摸头互动；点<b>水车以太晶石</b>一键开关云端算力；点<b>电玩亭屏幕</b>实时看游戏；进<b>★ 玻璃画室</b>直接点画架赏画作画；进<b>★ 鱼鱼小屋</b>点大盆白饭/手账本/床铺；进<b>★ 观星钟楼</b>点蓝宝石光球展开 <b>3D 记忆星海</b>；点<b>悬崖灯塔</b>直接开启 <b>Galgame 海边试聊</b>！</li>
+        <li><b>活体数字生命生态（R）</b>：开启时，小汐会根据自己真实的 QQ 思考、打游戏、画画、看 B 站或睡觉状态，自动走到对应地标生活；只要你按 <code>A/D</code> 随时立刻接管带她逛街！</li>
+        <li><b>氛围快捷键</b>：<code>0 / 1 / 2 / 3</code> 切时间，<code>L</code> 切月相，<code>V / F1–F5</code> 切 5 种天气，<code>M</code> 开关音乐，<code>H</code> 纯净打卡。</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- Compact Floating Classic Observatory Window (原版页面缩略窗口化) -->
+  <aside id="moduleDrawer" class="module-drawer hidden" aria-hidden="true">
+    <div class="drawer-head">
+      <div class="drawer-title-wrap">
+        <span id="drawerIcon" class="drawer-icon">✦</span>
+        <div>
+          <h2 id="drawerTitle">汐光浮屿 · 首页总览</h2>
+          <p id="drawerDesc">原版观测站功能页 · 缩略浮窗直控</p>
+        </div>
+      </div>
+      <div class="drawer-actions">
+        <button id="btnDrawerInterior" class="drawer-act-btn hidden">进入室内 ★</button>
+        <button id="btnDrawerExpand" class="drawer-act-btn" title="切换宽屏 / 缩略尺寸">⤢ 宽屏</button>
+        <a id="btnDrawerPopout" class="drawer-act-btn" href="/?tab=home" title="打开完整原版页面">↗ 完整原页</a>
+        <button id="btnCloseDrawer" class="icon-close" title="关闭 (ESC)">✕</button>
+      </div>
+    </div>
+    <div id="drawerSubTabs" class="drawer-subtabs"></div>
+    <div class="drawer-body">
+      <iframe id="drawerFrame" class="drawer-frame" title="大肥鱼观测站原版页面"></iframe>
+    </div>
+  </aside>
+
+  <!-- Full-Res Dark Lightbox -->
+  <div id="worldLightbox" class="world-lightbox hidden"></div>
+
+  <script type="module" src="/world/js/main.js"></script>
+</body>
+</html>

@@ -1,0 +1,15 @@
+{
+  "required": false,
+  "minVersion": "0.8",
+  "package": "com.xiaoxi.cobblenumen.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "mixins": [
+    "ItemEntityGiftMixin"
+  ],
+  "client": [
+    "TurnPresenterSplitMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 0
+  }
+}

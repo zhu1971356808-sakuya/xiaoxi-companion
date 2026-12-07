@@ -1,0 +1,18 @@
+{
+  "port": 17895,
+  "petRuntimeDir": "../desk-pet-runtime",
+  "hostControlPort": 17905,
+  "qqBridgeDir": "../..",
+  "memoryHome": "~/.xiaoxi-memory",
+  "dashboardUrl": "http://127.0.0.1:3018",
+  "scale": 1.0,
+  "figureScales": {
+    "deepseek-q": 0.95
+  },
+  "defaultSkin": "default",
+  "roam": true,
+  "sound": true,
+  "mindBubbleEnabled": true,
+  "sisterAwarenessEnabled": false,
+  "sisterPorts": []
+}

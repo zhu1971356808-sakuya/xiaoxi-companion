@@ -1,0 +1,66 @@
+# === Secrets & Local Runtime Config (NEVER COMMIT) ===
+config.json
+.env
+.env.*
+*.pem
+*.key
+*.p12
+cookies*.json
+*secret*
+*token*.json
+
+# === Live Session & Runtime State ===
+sessions.json
+qq_status.json
+web_test_sessions.json
+*.sqlite
+*.sqlite-wal
+*.sqlite-shm
+*.db
+*.log
+bridge.log*
+dashboard.log*
+daemon.log*
+
+# === Personal Persona & Memory Data ===
+XIAOXI_SOUL.md
+HANDOFF.md
+.xiaoxi-memory/
+xiaoxi-workspace/
+tmp_imgs/
+tmp_apks/
+tmp_bili/
+debug/
+
+# === Heavy Generated / Personal Media ===
+*.zip
+*.tar.gz
+*.tgz
+*.mp4
+*.webm
+*.mkv
+*.glb
+*.gltf
+*.safetensors
+*.gguf
+*.ckpt
+dashboard/assets/ui/
+dashboard/world/assets/models/
+dashboard/world/assets/audio/
+dashboard/world/assets/anime_raw/
+dashboard/world/assets/anime_layers/
+xiaoxi-rain-wallpaper/assets/scenes/
+
+# === Python / Node / Java Build Artifacts ===
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+node_modules/
+dist/
+build/
+*.class
+*.jar
+.DS_Store
+Thumbs.db

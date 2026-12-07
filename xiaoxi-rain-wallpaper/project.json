@@ -1,0 +1,70 @@
+{
+  "title": "大肥鱼的日常生活 · 小汐 2K 联动版",
+  "description": "基于《大肥鱼的日常生活-落雨无声》2K 分镜改编的小汐本地实时联动壁纸（仅限本机自用）。\n\n• 5 个 2K 60fps 无缝生活分镜（敲代码 / 捧碗干白饭 / 抱鲸鱼睡觉 / 望窗晃尾巴 / 贴屏挥手）自动跟随小汐实时精力、情绪与睡眠状态平滑切换。\n• 保留原版完整循环模式与独立无缝环境音轨，切镜时声音不中断。\n• 点击画面里的小汐可摸头触发贴屏挥手；右下角快捷栏可一键喂大白饭并同步小汐大脑与鱼鱼窝。",
+  "tags": ["Anime"],
+  "contentrating": "Everyone",
+  "type": "web",
+  "file": "index.html",
+  "preview": "preview.gif",
+  "visibility": "private",
+  "general": {
+    "properties": {
+      "playmode": {
+        "index": 0,
+        "text": "播放模式",
+        "type": "combo",
+        "value": "smart",
+        "options": [
+          { "label": "按小汐真实状态智能切镜", "value": "smart" },
+          { "label": "原版 20 秒完整循环", "value": "full" }
+        ]
+      },
+      "xiaoxilink": {
+        "index": 1,
+        "text": "联动小汐本地大脑 (127.0.0.1:3018)",
+        "type": "bool",
+        "value": true
+      },
+      "showhud": {
+        "index": 2,
+        "text": "显示左上角小汐状态胶囊",
+        "type": "bool",
+        "value": true
+      },
+      "showwhisper": {
+        "index": 3,
+        "text": "显示小汐新心声提示",
+        "type": "bool",
+        "value": true
+      },
+      "showdock": {
+        "index": 4,
+        "text": "显示右下角快捷互动栏",
+        "type": "bool",
+        "value": true
+      },
+      "ambientaudio": {
+        "index": 5,
+        "text": "播放原版环境音",
+        "type": "bool",
+        "value": true
+      },
+      "ambientvolume": {
+        "index": 6,
+        "text": "环境音量",
+        "type": "slider",
+        "value": 45,
+        "min": 0,
+        "max": 100,
+        "step": 1,
+        "precision": 0
+      },
+      "avoidtaskbar": {
+        "index": 7,
+        "text": "右下角避让系统任务栏",
+        "type": "bool",
+        "value": true
+      }
+    }
+  }
+}

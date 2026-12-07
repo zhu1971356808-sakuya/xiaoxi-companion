@@ -1,0 +1,3115 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="theme-color" content="#eef5ff" />
+  <meta name="referrer" content="no-referrer" />
+  <title>小汐 · 汐光工作室</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%232563eb'/%3E%3Ctext x='32' y='42' font-size='30' text-anchor='middle'%3E🐋%3C/text%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="/styles.css" />
+  <link rel="stylesheet" href="/ui.css?v=20261207e" />
+  <style>
+    body.embed-mode .rail,
+    body.embed-mode .rail-backdrop,
+    body.embed-mode .topbar,
+    body.embed-mode .mobile-tabbar,
+    body.embed-mode .tide-bg { display: none !important; }
+    body.embed-mode .shell { display: block !important; min-height: 100vh; }
+    body.embed-mode .stage { margin-left: 0 !important; padding: 14px 18px 28px !important; width: 100% !important; max-width: 100% !important; }
+    .world-3d-pill {
+      text-decoration: none;
+      background: linear-gradient(135deg, rgba(56, 189, 248, 0.22), rgba(139, 92, 246, 0.26)) !important;
+      border-color: rgba(99, 102, 241, 0.45) !important;
+      color: #1e3a8a !important;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .world-3d-pill:hover { filter: brightness(1.06); transform: translateY(-1px); }
+    .world-stage-wrap {
+      position: relative;
+      width: 100%;
+      height: calc(100vh - 98px);
+      min-height: 600px;
+      border-radius: 18px;
+      overflow: hidden;
+      background: #0b1024;
+      border: 1px solid rgba(99, 102, 241, 0.24);
+      box-shadow: 0 14px 38px rgba(15, 23, 42, 0.16);
+    }
+    .world-stage-frame {
+      width: 100%;
+      height: 100%;
+      border: 0;
+      display: block;
+      background: #0b1024;
+    }
+    .world-pop-full {
+      position: absolute;
+      bottom: 14px;
+      right: 14px;
+      z-index: 6;
+      padding: 5px 11px;
+      border-radius: 99px;
+      font-size: 11.5px;
+      font-weight: 600;
+      text-decoration: none;
+      color: #e6f3ff;
+      background: rgba(12, 18, 38, 0.74);
+      border: 1px solid rgba(110, 226, 255, 0.42);
+      backdrop-filter: blur(10px);
+      transition: all 0.16s ease;
+    }
+    .world-pop-full:hover { background: rgba(24, 42, 84, 0.92); color: #fff; }
+    .doodle-svg-box .doodle-svg-img { width: 100%; height: 100%; object-fit: contain; display: block; }
+    .diary-doodle-thumb .doodle-svg-img { width: 100%; height: auto; display: block; }
+  </style>
+</head>
+<body class="v2">
+  <!-- ============ 动态海面背景 ============ -->
+  <div class="tide-bg" aria-hidden="true">
+    <div class="tide-layer t1"></div>
+    <div class="tide-layer t2"></div>
+    <div class="tide-layer t3"></div>
+    <div class="tide-caustics"></div>
+    <div class="tide-bubbles" id="tideBubbles"></div>
+  </div>
+
+  <!-- ============ 图标集 ============ -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <defs>
+      <linearGradient id="gSea" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#38bdf8"/><stop offset=".55" stop-color="#6366f1"/><stop offset="1" stop-color="#a855f7"/></linearGradient>
+    </defs>
+    <symbol id="i-home" viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></symbol>
+    <symbol id="i-map" viewBox="0 0 24 24"><path d="M3 6.5 9 4l6 2.5L21 4v13.5L15 20l-6-2.5L3 20z"/><path d="M9 4v13.5M15 6.5V20"/></symbol>
+    <symbol id="i-sparkles" viewBox="0 0 24 24"><path d="M12 3l1.8 4.6L18.5 9l-4.7 1.6L12 15l-1.8-4.4L5.5 9l4.7-1.4zM19 15l.9 2.1L22 18l-2.1.9L19 21l-.9-2.1L16 18l2.1-.9zM5 15l.7 1.6L7.3 17l-1.6.6L5 19.2l-.7-1.6L2.7 17l1.6-.4z"/></symbol>
+    <symbol id="i-cabin" viewBox="0 0 24 24"><path d="M4 11 12 4l8 7"/><path d="M6 10v10h12V10"/><path d="M10 20v-5h4v5"/></symbol>
+    <symbol id="i-book" viewBox="0 0 24 24"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 19V5"/><path d="M9 7h6M9 11h6"/></symbol>
+    <symbol id="i-tv" viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="13" rx="2.5"/><path d="m8 3 4 3 4-3"/><path d="M10 10.5v5l4-2.5z"/></symbol>
+    <symbol id="i-github" viewBox="0 0 24 24"><path d="M9 19c-4 1.3-4-2-6-2.5m12 4.5v-3.4a3 3 0 0 0-.8-2.3c2.8-.3 5.8-1.4 5.8-6.2a4.8 4.8 0 0 0-1.3-3.3 4.5 4.5 0 0 0-.1-3.3s-1-.3-3.4 1.3a11.6 11.6 0 0 0-6 0C6.8 2.2 5.8 2.5 5.8 2.5a4.5 4.5 0 0 0-.1 3.3 4.8 4.8 0 0 0-1.3 3.3c0 4.8 3 5.9 5.8 6.2a3 3 0 0 0-.8 2.3V21"/></symbol>
+    <symbol id="i-image" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="2"/><path d="m21 16-5-5-9 9"/></symbol>
+    <symbol id="i-film" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M7 4v16M17 4v16M3 9h4M3 15h4M17 9h4M17 15h4"/></symbol>
+    <symbol id="i-nodes" viewBox="0 0 24 24"><rect x="3" y="4" width="7" height="6" rx="1.5"/><rect x="14" y="14" width="7" height="6" rx="1.5"/><rect x="14" y="4" width="7" height="6" rx="1.5"/><path d="M10 7h4M17.5 10v4M10 7c2 0 2 10 4 10"/></symbol>
+    <symbol id="i-server" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="7" rx="2"/><rect x="3" y="13" width="18" height="7" rx="2"/><path d="M7 7.5h.01M7 16.5h.01M11 7.5h6M11 16.5h6"/></symbol>
+    <symbol id="i-brain" viewBox="0 0 24 24"><path d="M9 4a3 3 0 0 0-3 3 3 3 0 0 0-2 5 3 3 0 0 0 2 5 3 3 0 0 0 6 1V5a2 2 0 0 0-3-1z"/><path d="M15 4a3 3 0 0 1 3 3 3 3 0 0 1 2 5 3 3 0 0 1-2 5 3 3 0 0 1-6 1"/></symbol>
+    <symbol id="i-graph" viewBox="0 0 24 24"><circle cx="6" cy="6" r="2.5"/><circle cx="18" cy="7" r="2.5"/><circle cx="12" cy="18" r="2.5"/><path d="M8.3 7.1 15.6 7M7.2 8.3l3.6 7.4M16.9 9.3l-3.7 6.6"/></symbol>
+    <symbol id="i-sliders" viewBox="0 0 24 24"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></symbol>
+    <symbol id="i-chat" viewBox="0 0 24 24"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1.1-4.6A8 8 0 1 1 21 12z"/></symbol>
+    <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M20 11a8 8 0 0 0-14.3-4.9L4 8"/><path d="M4 3v5h5"/><path d="M4 13a8 8 0 0 0 14.3 4.9L20 16"/><path d="M20 21v-5h-5"/></symbol>
+    <symbol id="i-power" viewBox="0 0 24 24"><path d="M12 3v8"/><path d="M6.3 6.8a8 8 0 1 0 11.4 0"/></symbol>
+    <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 4v11"/><path d="m7 10 5 5 5-5"/><path d="M5 20h14"/></symbol>
+    <symbol id="i-folder" viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></symbol>
+    <symbol id="i-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2.5"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></symbol>
+    <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+    <symbol id="i-left" viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></symbol>
+    <symbol id="i-right" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+    <symbol id="i-play" viewBox="0 0 24 24"><path d="M7 4.5v15l13-7.5z"/></symbol>
+    <symbol id="i-external" viewBox="0 0 24 24"><path d="M14 4h6v6"/><path d="M20 4 11 13"/><path d="M19 14v4a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h4"/></symbol>
+    <symbol id="i-wand" viewBox="0 0 24 24"><path d="m4 20 11-11"/><path d="m13 7 4 4"/><path d="M18 3v3M16.5 4.5h3M20 9v2M19 10h2M10 3v2M9 4h2"/></symbol>
+    <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h10M4 17h16"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+    <symbol id="i-sync" viewBox="0 0 24 24"><path d="M4 12a8 8 0 0 1 13.7-5.7L20 8.5"/><path d="M20 3.5v5h-5"/><path d="M20 12a8 8 0 0 1-13.7 5.7L4 15.5"/><path d="M4 20.5v-5h5"/></symbol>
+    <symbol id="i-layers" viewBox="0 0 24 24"><path d="m12 3 9 5-9 5-9-5z"/><path d="m3 13 9 5 9-5"/></symbol>
+    <symbol id="i-zoom" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4M11 8v6M8 11h6"/></symbol>
+    <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></symbol>
+    <symbol id="i-send" viewBox="0 0 24 24"><path d="M22 2 11 13"/><path d="m22 2-7 20-4-9-9-4 20-7z"/></symbol>
+    <symbol id="i-phone" viewBox="0 0 24 24"><rect x="6" y="2.5" width="12" height="19" rx="2.5"/><path d="M10.5 18h3"/></symbol>
+    <symbol id="i-whale" viewBox="0 0 48 48"><path d="M6 26c0-8 8-14 18-14 8 0 13 4 15 9 2-3 4-5 6-5-1 3-1 6 0 9-2 0-4-1-6-3-1 8-8 14-18 14C11 36 6 32 6 26z" fill="currentColor" stroke="none"/><circle cx="16" cy="24" r="1.8" fill="#fff" stroke="none"/><path d="M22 11c1-3 3-5 6-5" stroke="currentColor" fill="none"/></symbol>
+  </svg>
+
+  <div class="shell" id="appShell">
+    <!-- ======================= 左侧导航 ======================= -->
+    <aside class="rail" id="rail">
+      <div class="rail-brand">
+        <div class="brand-orb"><svg class="ic" style="color:#fff"><use href="#i-whale"/></svg></div>
+        <div class="brand-words">
+          <div class="brand-name">汐光工作室</div>
+          <div class="brand-tag">XiaoXi · Tidelight Studio</div>
+        </div>
+        <button class="rail-toggle" id="btnRailToggle" title="收起 / 展开侧栏"><svg class="ic"><use href="#i-menu"/></svg></button>
+      </div>
+
+      <section class="rail-profile" title="小汐此刻">
+        <div class="avatar-frame" id="avatarFrame">
+          <img id="moodAvatar" src="/memes/04.gif" alt="小汐表情" />
+          <span class="phase-ring" id="phaseRing"></span>
+        </div>
+        <div class="rp-meta">
+          <div class="rp-name-row">
+            <h1>小汐</h1>
+            <span class="badge phase" id="phaseBadge">idle</span>
+          </div>
+          <div class="rp-badges">
+            <span class="badge mood" id="moodBadge">平静</span>
+            <span class="badge affection" id="affectionBadge">💗 --</span>
+          </div>
+          <span class="badge online rp-online" id="bridgeBadge">连接中...</span>
+        </div>
+      </section>
+
+      <nav class="rail-nav" id="mainTabs">
+        <button class="tab-btn active" data-tab="home"><svg class="ic"><use href="#i-home"/></svg><span class="nav-label">首页</span></button>
+        <button class="tab-btn" data-tab="world"><svg class="ic"><use href="#i-map"/></svg><span class="nav-label">汐光小镇</span><span class="nav-pill accent-sea">2D长卷</span></button>
+
+        <div class="nav-group-label">小汐的日常</div>
+        <button class="tab-btn" data-tab="overview"><svg class="ic"><use href="#i-sparkles"/></svg><span class="nav-label">内心剧场</span><span class="nav-pill" id="navOverviewBadge">0</span></button>
+        <button class="tab-btn" data-tab="cabin"><svg class="ic"><use href="#i-cabin"/></svg><span class="nav-label">MC 小屋 · 桌宠</span><span class="nav-pill" id="navCabinBadge">MC</span></button>
+        <button class="tab-btn" data-tab="phone"><svg class="ic"><use href="#i-phone"/></svg><span class="nav-label">小汐的手机</span><span class="nav-dot" id="navPhoneDot"></span></button>
+        <button class="tab-btn" data-tab="sanctuary"><svg class="ic"><use href="#i-book"/></svg><span class="nav-label">独处手账</span><span class="nav-pill" id="navSanctuaryBadge">0</span></button>
+        <button class="tab-btn" data-tab="qzone"><svg class="ic"><use href="#i-send"/></svg><span class="nav-label">QQ 空间</span><span class="nav-pill accent-sea" id="navQzoneBadge">0</span></button>
+        <button class="tab-btn" data-tab="tieba"><svg class="ic"><use href="#i-whale"/></svg><span class="nav-label">百度贴吧</span><span class="nav-pill accent-sea" id="navTiebaBadge">贴吧</span></button>
+        <button class="tab-btn" data-tab="bili"><svg class="ic"><use href="#i-tv"/></svg><span class="nav-label">B站观影</span><span class="nav-pill accent-pink" id="navBiliBadge">0</span></button>
+        <button class="tab-btn" data-tab="bililife"><svg class="ic"><use href="#i-sparkles"/></svg><span class="nav-label">B站放养</span><span class="nav-pill accent-pink" id="navBiliLifeBadge">0</span></button>
+        <button class="tab-btn" data-tab="agychat"><svg class="ic"><use href="#i-chat"/></svg><span class="nav-label">agy 姐姐专线</span><span class="nav-pill accent-indigo" id="navAgyChatBadge">0</span></button>
+        <button class="tab-btn" data-tab="github"><svg class="ic"><use href="#i-github"/></svg><span class="nav-label">GitHub 收集</span><span class="nav-pill accent-indigo" id="navGithubBadge">0</span></button>
+        <button class="tab-btn" data-tab="plugins"><svg class="ic"><use href="#i-layers"/></svg><span class="nav-label">插件库镜像</span><span class="nav-pill accent-sea" id="navPluginsBadge">0</span></button>
+
+        <div class="nav-group-label">创作工坊</div>
+        <button class="tab-btn" data-tab="selfiestudio"><svg class="ic"><use href="#i-sparkles"/></svg><span class="nav-label">自拍工作室</span><span class="nav-pill accent-pink" id="navSelfieStudioBadge">0</span></button>
+        <button class="tab-btn" data-tab="gallery"><svg class="ic"><use href="#i-image"/></svg><span class="nav-label">画廊 · 生图</span><span class="nav-pill accent-sea" id="navGalleryBadge">0</span></button>
+        <button class="tab-btn" data-tab="video"><svg class="ic"><use href="#i-film"/></svg><span class="nav-label">影像 · 生视频</span><span class="nav-pill accent-sea" id="navVideoBadge">0</span></button>
+        <button class="tab-btn" data-tab="comfy"><svg class="ic"><use href="#i-nodes"/></svg><span class="nav-label">ComfyUI 工作台</span></button>
+        <button class="tab-btn" data-tab="studio"><svg class="ic"><use href="#i-server"/></svg><span class="nav-label">云端算力</span><span class="nav-dot" id="navStudioDot"></span></button>
+
+        <div class="nav-group-label">心智</div>
+        <button class="tab-btn" data-tab="mind"><svg class="ic"><use href="#i-brain"/></svg><span class="nav-label">思维与日志</span></button>
+        <button class="tab-btn" data-tab="memory"><svg class="ic"><use href="#i-graph"/></svg><span class="nav-label">记忆图谱</span><span class="nav-pill" id="navSoulBadge">0</span></button>
+
+        <div class="nav-group-label">调校</div>
+        <button class="tab-btn" data-tab="prefs"><svg class="ic"><use href="#i-sliders"/></svg><span class="nav-label">节律调参</span></button>
+        <button class="tab-btn" data-tab="lab"><svg class="ic"><use href="#i-chat"/></svg><span class="nav-label">试聊 · 表情</span></button>
+      </nav>
+
+      <div class="rail-foot">
+        <button class="rail-studio" id="railStudioCard" title="云端算力">
+          <span class="rs-dot" id="railStudioDot"></span>
+          <span class="rs-text"><b id="railStudioTitle">云端画室</b><small id="railStudioSub">检测中…</small></span>
+        </button>
+        <button class="rail-logout-btn" id="btnRemoteLogout" type="button" hidden>🔒 退出远程登录</button>
+        <div class="meta-line" id="botSubRow">QQ: -- · 主模型: --</div>
+      </div>
+    </aside>
+    <div class="rail-backdrop" id="railBackdrop" aria-hidden="true"></div>
+
+    <!-- ======================= 主舞台 ======================= -->
+    <div class="stage">
+      <header class="topbar">
+        <div class="crumb">
+          <button class="icon-btn only-mobile" id="btnRailMobile"><svg class="ic"><use href="#i-menu"/></svg></button>
+          <span class="crumb-group" id="crumbGroup">总览</span>
+          <span class="crumb-sep">/</span>
+          <b class="crumb-page" id="crumbPage">首页</b>
+        </div>
+        <div class="live-bubble" title="小汐此刻在想">
+          <span class="live-dot"></span>
+          <span class="live-text" id="heroBubbleText">正在连线小汐的深海小屋...</span>
+        </div>
+        <div class="topbar-right">
+          <button type="button" class="studio-pill world-3d-pill" data-goto="world" title="在观测站内打开 2D 汐光小镇长卷页面">✨ 汐光小镇</button>
+          <button class="studio-pill" id="studioPill" title="云端 GPU 画室">
+            <span class="sp-dot"></span><span class="sp-text" id="studioPillText">云端画室</span>
+          </button>
+          <span class="pill time-pill" id="timelineChip">--</span>
+          <span class="sync-status" id="syncIndicator">同步中...</span>
+          <button class="icon-btn" id="btnRefreshNow" title="立即刷新"><svg class="ic"><use href="#i-refresh"/></svg></button>
+        </div>
+        <div class="studio-pop" id="studioPop" hidden>
+          <div class="sp-head"><b>云端 GPU 画室</b><span id="studioPopState">--</span></div>
+          <div class="sp-body" id="studioPopBody">--</div>
+          <div class="sp-actions">
+            <button class="btn-v2 primary" id="studioPopPower"><svg class="ic"><use href="#i-power"/></svg><span>开机</span></button>
+            <button class="btn-v2 ghost" data-goto="studio">详情</button>
+            <button class="btn-v2 ghost" data-goto="comfy">ComfyUI</button>
+          </div>
+        </div>
+      </header>
+
+      <main class="main-canvas" id="mainCanvas">
+
+        <!-- =================================== 汐光小镇（2D 横版长卷页面） =================================== -->
+        <section class="tab-panel" id="tab-world">
+          <div class="world-stage-wrap" id="worldStageWrap">
+            <iframe id="worldStageFrame" class="world-stage-frame" data-src="/world?in_shell=1" title="汐光浮屿 · 2D 横版长卷小镇" allowfullscreen></iframe>
+            <a href="/world" target="_blank" rel="noopener" class="world-pop-full" title="在新标签页全屏漫游汐光小镇">⤢ 独立全屏</a>
+          </div>
+        </section>
+
+        <!-- =================================== 首页 =================================== -->
+        <section class="tab-panel active" id="tab-home">
+          <div class="hero hero-home" style="--hero:url('/assets/ui/hero_home.png'), url('/assets/ui/fallback/hero_home.png');--hero-pos:center 14%">
+            <div class="hero-art"></div>
+            <div class="hero-veil"></div>
+            <div class="hero-copy">
+              <div class="hero-kicker" id="homeKicker">汐光工作室</div>
+              <h2 class="hero-title" id="homeGreeting">老大，欢迎回来</h2>
+              <p class="hero-sub" id="homeSub">小汐在深海小屋里等你，今天想一起做点什么？</p>
+              <div class="hero-chips">
+                <span class="glass-chip" id="weatherBadge">🌤️ 天气 --</span>
+                <span class="glass-chip" id="cabinSignChip">🪵 门牌：加载中...</span>
+              </div>
+              <div class="hero-actions">
+                <button class="btn-v2 primary lg" data-goto="gallery"><svg class="ic"><use href="#i-wand"/></svg><span>画一张</span></button>
+                <button class="btn-v2 glass lg" data-goto="video"><svg class="ic"><use href="#i-film"/></svg><span>做个视频</span></button>
+                <button class="btn-v2 glass lg" data-goto="overview"><svg class="ic"><use href="#i-sparkles"/></svg><span>看她在想什么</span></button>
+              </div>
+            </div>
+          </div>
+
+          <div class="home-grid">
+            <article class="card v2 home-now">
+              <div class="v2-head"><h3>此刻的小汐</h3><span class="muted" id="homeNowSub">实时同步</span></div>
+              <div class="sidebar-vitals vitals-v2">
+                <div class="vital-row"><div class="vital-head"><span>⚡ 精力</span><b id="vEnergyText">--</b></div><div class="bar-track"><div class="bar-fill energy" id="vEnergyBar"></div></div></div>
+                <div class="vital-row"><div class="vital-head"><span>🔋 社交电量</span><b id="vSocialText">--</b></div><div class="bar-track"><div class="bar-fill social" id="vSocialBar"></div></div></div>
+                <div class="vital-row"><div class="vital-head"><span>🌊 心情效价</span><b id="vValenceText">--</b></div><div class="bar-track"><div class="bar-fill valence" id="vValenceBar"></div></div></div>
+                <div class="vital-row"><div class="vital-head"><span>🫧 无聊度</span><b id="vBoredomText">--</b></div><div class="bar-track"><div class="bar-fill boredom" id="vBoredomBar"></div></div></div>
+              </div>
+              <div class="now-foot">
+                <span class="urge-mini-pill thresh" id="sidebarThreshPill">🎯 阈值 --%</span>
+                <span class="urge-mini-pill urge" id="sidebarUrgePill">⚡ 冲动 --%</span>
+              </div>
+              <div class="cortex-mini">
+                <div class="cortex-mini-top"><span id="sidebarCountdownText">⏱️ 距下轮小脑 --s</span><span class="mono-dim" id="sidebarTickInterval">120s</span></div>
+                <div class="tick-bar-wrap"><div class="tick-bar-fill" id="sidebarTickBar"></div></div>
+              </div>
+            </article>
+
+            <article class="card v2 home-studio" id="homeStudioCard">
+              <div class="v2-head"><h3>云端 GPU 画室</h3><span class="state-tag" id="homeStudioTag">--</span></div>
+              <div class="hs-body">
+                <div class="hs-big" id="homeStudioBig">检测中…</div>
+                <div class="hs-sub" id="homeStudioSub">RTX PRO 6000 Blackwell · Krea 2 + MiniMax H3</div>
+              </div>
+              <div class="hs-actions">
+                <button class="btn-v2 primary" id="homeStudioPower"><svg class="ic"><use href="#i-power"/></svg><span>开机</span></button>
+                <button class="btn-v2 ghost" data-goto="comfy"><svg class="ic"><use href="#i-nodes"/></svg><span>ComfyUI</span></button>
+              </div>
+            </article>
+
+            <article class="card v2 home-stats">
+              <div class="v2-head"><h3>创作档案</h3><button class="link-btn" data-goto="gallery">打开画廊 →</button></div>
+              <div class="stat-trio">
+                <div class="st"><b id="homeStatImages">0</b><span>画作</span></div>
+                <div class="st"><b id="homeStatVideos">0</b><span>视频</span></div>
+                <div class="st"><b id="homeStatToday">0</b><span>今日新增</span></div>
+              </div>
+              <button class="btn-v2 ghost wide" data-reveal="image"><svg class="ic"><use href="#i-folder"/></svg><span>打开作品库文件夹</span></button>
+            </article>
+          </div>
+
+          <article class="card v2 home-recent">
+            <div class="v2-head"><h3>最近创作</h3><span class="muted">点开可查看全部参数与提示词</span></div>
+            <div class="recent-strip" id="homeRecentStrip"><div class="empty-mini">还没有作品，去画廊画第一张吧</div></div>
+          </article>
+
+          <div class="tile-grid">
+            <button class="tile" data-goto="overview" style="--tc:#38bdf8"><svg class="ic"><use href="#i-sparkles"/></svg><b>内心剧场</b><span>冲动仪 · 小剧场 · 念头</span></button>
+            <button class="tile" data-goto="cabin" style="--tc:#f59e0b"><svg class="ic"><use href="#i-cabin"/></svg><b>MC 小屋 · 桌宠</b><span>MC 1.21.1 · 鱼鱼窝 · 遥控</span></button>
+            <button class="tile" data-goto="gallery" style="--tc:#6366f1"><svg class="ic"><use href="#i-image"/></svg><b>画廊</b><span>Krea 2 · LoRA · 全参数</span></button>
+            <button class="tile" data-goto="video" style="--tc:#ec4899"><svg class="ic"><use href="#i-film"/></svg><b>影像</b><span>MiniMax H3 · 原生音频</span></button>
+            <button class="tile" data-goto="comfy" style="--tc:#14b8a6"><svg class="ic"><use href="#i-nodes"/></svg><b>ComfyUI</b><span>节点画布 · 手动精调</span></button>
+            <button class="tile" data-goto="memory" style="--tc:#8b5cf6"><svg class="ic"><use href="#i-graph"/></svg><b>记忆图谱</b><span>L0 核心 · 知识网</span></button>
+          </div>
+        </section>
+
+        <!-- =================================== 内心剧场 =================================== -->
+        <section class="tab-panel" id="tab-overview">
+          <div class="page-head">
+            <div><h2>内心剧场</h2><p>她此刻的冲动、念头和心跳巡检</p></div>
+            <div class="pane-nav" data-pane-group="overview">
+              <button class="active" data-pane="pulse">实时状态</button>
+              <button data-pane="theater">小剧场 · 心跳</button>
+              <button data-pane="hub">念头 · 代办</button>
+            </div>
+          </div>
+          <div class="pane active" data-pane="pulse">
+          <article class="card urge-hero-card">
+            <div class="urge-hero-grid">
+              <!-- Left: Live Threshold + Latest Impulse Horizontal Gauge -->
+              <div class="urge-gauge-side">
+                <div class="urge-head-row">
+                  <div class="card-title-group">
+                    <h2>🎯 主动聊天触发阈值 & 实时冲动仪</h2>
+                    <span class="card-subtitle">冲动值达到或超过阈值线时，小汐就会主动发 QQ 找老大</span>
+                  </div>
+                  <button class="btn-chip tiny" id="btnGotoThresholdPref">🎛️ 调基础阈值</button>
+                </div>
+
+                <div class="urge-numbers-row">
+                  <div class="urge-metric-box thresh">
+                    <span class="u-lbl">当前主动阈值</span>
+                    <div class="u-big-line">
+                      <b class="u-big thresh" id="urgeThreshBig">--%</b>
+                      <span class="pill" id="urgeBasePill">基础 --%</span>
+                    </div>
+                  </div>
+                  <div class="urge-vs">vs</div>
+                  <div class="urge-metric-box latest">
+                    <span class="u-lbl">最近一次冲动</span>
+                    <div class="u-big-line">
+                      <b class="u-big" id="urgeLatestBig">--%</b>
+                      <span class="pill" id="urgeGapPill">等待数据</span>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- 0-100% Visual Threshold Bar -->
+                <div class="urge-gauge-wrap">
+                  <div class="urge-gauge-track">
+                    <div class="urge-gauge-fill" id="urgeGaugeFill" style="width:0%"></div>
+                    <div class="urge-base-pin" id="urgeBasePin" style="left:60%" title="基础阈值"></div>
+                    <div class="urge-thresh-pin" id="urgeThreshPin" style="left:60%">
+                      <span class="urge-pin-tag" id="urgePinTag">触发线 60%</span>
+                    </div>
+                  </div>
+                  <div class="urge-gauge-scale">
+                    <span>0%</span>
+                    <span>25%</span>
+                    <span>50%</span>
+                    <span>75%</span>
+                    <span>100%</span>
+                  </div>
+                </div>
+
+                <div class="urge-reasons-row" id="urgeReasonsRow"></div>
+              </div>
+
+              <!-- Right: Recent Impulse History Bar Chart -->
+              <div class="urge-chart-side">
+                <div class="urge-chart-head">
+                  <span class="urge-chart-title">📈 近期每次冲动走势（红虚线 = 当前阈值）</span>
+                  <span class="urge-chart-legend">
+                    <span class="lg-item"><i class="lg-dot normal"></i>未达标</span>
+                    <span class="lg-item"><i class="lg-dot hit"></i>触发/超线</span>
+                  </span>
+                </div>
+                <div class="urge-chart-stage" id="urgeChartStage">
+                  <div class="urge-chart-line" id="urgeChartThreshLine" style="bottom:60%">
+                    <span id="urgeChartLineLabel">阈值 60%</span>
+                  </div>
+                  <div class="urge-bars-row" id="urgeBarsRow"></div>
+                </div>
+              </div>
+            </div>
+          </article>
+            <div class="grid-2">
+              <article class="card">
+                <div class="card-head">
+                  <h2>📊 心智遥测与快捷试验</h2>
+                  <div class="pill-group">
+                    <span class="pill" id="perfunctoryBadge">敷衍: 0</span>
+                    <span class="pill" id="backoffBadge">退避 x1.00</span>
+                  </div>
+                </div>
+                <div class="stat-grid" id="overviewStatGrid"></div>
+                <div class="health-telemetry-strip" id="healthTelemetryStrip"></div>
+                <div class="vitals-spark-wrap" id="vitalsSparkBox"></div>
+                <div class="divider"></div>
+                <div class="quick-presets">
+                  <span class="muted">一键控制：</span>
+                  <button class="btn-chip tiny" id="btnToggleSleep">🌙 真睡眠</button>
+                  <button class="btn-chip tiny" data-preset="tired">😴 困倦低电</button>
+                  <button class="btn-chip tiny" data-preset="bored">🫧 超级无聊</button>
+                  <button class="btn-chip tiny" data-preset="happy">✨ 开心满电</button>
+                </div>
+                <div class="vitals-adjust-form">
+                  <label>精力 <input type="number" id="adjEnergy" min="0" max="100" step="5" /></label>
+                  <label>社交 <input type="number" id="adjSocial" min="0" max="100" step="5" /></label>
+                  <label>无聊 <input type="number" id="adjBoredom" min="0" max="100" step="5" /></label>
+                  <label>心情 <input type="number" id="adjValence" min="-0.8" max="0.9" step="0.1" /></label>
+                  <button class="btn-primary tiny" id="btnApplyVitals">应用</button>
+                </div>
+              </article>
+              <article class="card">
+                <div class="card-head">
+                  <h2>🐚 记忆快照与脉冲</h2>
+                  <div class="btn-group">
+                    <span class="pill" id="soulNodeBadge">-- 节点</span>
+                    <button class="btn-ghost tiny" id="btnGotoLogs">日志流 →</button>
+                  </div>
+                </div>
+                <div id="soulSummaryBox"></div>
+                <div class="divider"></div>
+                <div class="mini-log-list" id="miniLogList"></div>
+              </article>
+            </div>
+          </div>
+          <div class="pane" data-pane="theater">
+          <div class="bento-2">
+            <article class="card">
+              <div class="card-head">
+                <div class="card-title-group">
+                  <h2>📖 内心小剧场</h2>
+                  <span class="card-subtitle">实时微想法 · 情绪波动 · 外部刺激</span>
+                </div>
+                <div class="btn-group">
+                  <button class="btn-chip tiny" id="btnStimReplay">🐚 翻记忆</button>
+                  <button class="btn-chip tiny" id="btnStimBili">📺 刷B站</button>
+                  <button class="btn-chip tiny" id="btnStimWatch">🎬 挑片看</button>
+                  <button class="btn-chip tiny" id="btnStimGithub">🐙 GitHub</button>
+                </div>
+              </div>
+              <div class="item-list scroll-md" id="mindNotesList"></div>
+            </article>
+
+            <article class="card">
+              <div class="card-head">
+                <div class="card-title-group">
+                  <h2>🧠 两分钟小脑巡检心跳</h2>
+                  <span class="card-subtitle">门卫唤醒 · 规则跳过 · 自主日程</span>
+                </div>
+                <div class="btn-group">
+                  <span class="pill" id="tickCountdownBadge">每120s · --s</span>
+                  <button class="btn-chip tiny" id="btnManualTickProbe">立即巡检</button>
+                </div>
+              </div>
+              <div class="tick-bar-wrap wide"><div class="tick-bar-fill" id="tickProgressBar"></div></div>
+              <div class="item-list scroll-md" id="cortexTicksList"></div>
+            </article>
+          </div>
+          </div>
+          <div class="pane" data-pane="hub">
+            <article class="card hub-card">
+              <div class="card-head hub-head">
+                <div class="segmented-tabs" id="overviewHubTabs">
+                  <button class="seg-btn active" data-sub="thoughts">
+                    💭 未完念头 <span class="seg-count" id="thoughtCountBadge">0</span>
+                  </button>
+                  <button class="seg-btn" data-sub="todos">
+                    ✅ 永久代办 <span class="seg-count" id="todoCountBadge">0</span>
+                  </button>
+                  <button class="seg-btn" data-sub="ponder">
+                    🧩 待琢磨 <span class="seg-count" id="ponderCountBadge">0</span>
+                  </button>
+                  <button class="seg-btn" data-sub="refl">
+                    🪞 反思台账 <span class="seg-count" id="reflCountBadge">0</span>
+                  </button>
+                </div>
+              </div>
+
+              <!-- Sub: Thoughts -->
+              <div class="hub-pane active" id="sub-thoughts">
+                <div class="inline-form">
+                  <input type="text" id="newThoughtText" placeholder="给小汐记一个未完念头（到期她会自己决定立刻发/转代办/顺延/放弃）..." />
+                  <input type="number" id="newThoughtDelay" value="30" min="1" max="1440" title="多少分钟后到期" style="width:74px" />
+                  <button class="btn-primary tiny" id="btnAddThought">+ 挂起念头</button>
+                </div>
+                <div class="item-list scroll-lg" id="thoughtsList"></div>
+              </div>
+
+              <!-- Sub: Permanent Todos -->
+              <div class="hub-pane" id="sub-todos">
+                <div class="inline-form">
+                  <input type="text" id="newTodoText" placeholder="添加不会过期的永久代办，做完直接打钩..." />
+                  <button class="btn-primary tiny" id="btnAddTodo">+ 加入代办</button>
+                  <button class="btn-ghost tiny" id="btnDedupeTodos" title="自动合并重复或主题相近的代办条目">🧹 去重</button>
+                </div>
+                <div class="item-list scroll-lg" id="todoList"></div>
+              </div>
+
+              <!-- Sub: Ponder Queue -->
+              <div class="hub-pane" id="sub-ponder">
+                <div class="inline-form">
+                  <input type="text" id="newPonderTopic" placeholder="加入小汐空闲时可继续研究的主题或问题..." />
+                  <button class="btn-primary tiny" id="btnAddPonder">+ 加入琢磨</button>
+                </div>
+                <div class="item-list scroll-lg" id="ponderQueueList"></div>
+              </div>
+
+              <!-- Sub: Reflection Ledger -->
+              <div class="hub-pane" id="sub-refl">
+                <div class="sub-hint">分渠道话题学习偏好（按主人回复率与响应速度动态微调阈值）与主动出击台账：</div>
+                <div class="channel-affinity-bar" id="channelAffinityBar"></div>
+                <div class="item-list scroll-lg" id="reflectionList"></div>
+              </div>
+            </article>
+          </div>
+
+          <!-- 情绪轻酸抓包 & 小约定 + 睡前次日计划 + 热梗黑话库 -->
+          <div class="grid-2" style="margin-top:16px">
+            <article class="card">
+              <div class="card-head">
+                <div>
+                  <h3>🫧 轻酸抓包 · 小约定 · 次日计划卡</h3>
+                  <p class="card-sub">0-Token 客观反差抓包、短期小约定（最多3条）与睡前规划次日提醒卡</p>
+                </div>
+                <button class="btn-chip tiny" id="btnObsRefreshOverview">🔄 刷新</button>
+              </div>
+              <div id="obsDoubtBadge" class="sub-hint" style="margin-bottom:8px">正在读取情绪反差状态…</div>
+              <div style="margin-bottom:10px">
+                <strong style="font-size:12px">📌 近期小约定</strong>
+                <div class="item-list" id="obsPromisesList" style="max-height:140px;overflow:auto;margin-top:4px"></div>
+              </div>
+              <div>
+                <strong style="font-size:12px">🗓️ 睡前次日小计划 / 闹钟卡</strong>
+                <div class="item-list" id="obsPlansList" style="max-height:160px;overflow:auto;margin-top:4px"></div>
+              </div>
+            </article>
+
+            <article class="card">
+              <div class="card-head">
+                <div>
+                  <h3>📚 热梗词典 &amp; 群黑话审核队列</h3>
+                  <p class="card-sub">SQLite FTS5 trigram · 逐字引用反幻觉 · 冲突进队列绝不静默覆盖</p>
+                </div>
+                <button class="btn-chip tiny" id="btnObsRefreshSlang">🔄 刷新</button>
+              </div>
+              <div class="inline-form" style="margin-bottom:8px;gap:6px;flex-wrap:wrap">
+                <input type="text" id="obsSlangTerm" placeholder="黑话/热梗词条" style="width:120px" />
+                <input type="text" id="obsSlangDef" placeholder="释义…" style="flex:1;min-width:140px" />
+                <button class="btn-primary tiny" id="btnObsAddSlang">+ 录入</button>
+              </div>
+              <div class="inline-form" style="margin-bottom:10px;gap:6px">
+                <input type="text" id="obsMoegirlTitle" placeholder="从萌娘百科采录词条（如：初音未来）…" style="flex:1" />
+                <button class="btn-chip tiny" id="btnObsHarvestMoegirl">🌿 采录</button>
+              </div>
+              <div id="obsSlangReviewWrap" style="margin-bottom:8px"></div>
+              <div class="item-list" id="obsSlangList" style="max-height:200px;overflow:auto"></div>
+            </article>
+          </div>
+        </section>
+
+        <!-- =================================== B 站 =================================== -->
+        <section class="tab-panel" id="tab-bili">
+          <div class="page-head"><div><h2>B站观影档案</h2><p>小汐真看过的视频、观后感与分享记录</p></div></div>
+          <!-- KPI Strip -->
+          <div class="kpi-strip">
+            <div class="kpi-card">
+              <div class="kpi-icon pink">📺</div>
+              <div class="kpi-body">
+                <div class="kpi-label">已看视频总数</div>
+                <div class="kpi-val" id="biliStatTotal">0</div>
+              </div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-icon cyan">🎞️</div>
+              <div class="kpi-body">
+                <div class="kpi-label">实看 360p 画面</div>
+                <div class="kpi-val" id="biliStatMp4">0</div>
+              </div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-icon mint">🧠</div>
+              <div class="kpi-body">
+                <div class="kpi-label">沉淀长期记忆</div>
+                <div class="kpi-val" id="biliStatLearned">0</div>
+              </div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-icon purple">💌</div>
+              <div class="kpi-body">
+                <div class="kpi-label">主动分享给老大</div>
+                <div class="kpi-val" id="biliStatShared">0</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Controls & On-Demand Watch Bar -->
+          <article class="card bili-toolbar-card">
+            <div class="bili-toolbar">
+              <div class="bili-search-wrap">
+                <input type="text" id="biliSearchInput" placeholder="🔍 搜索标题、UP主、BV号、分区或小汐观后感..." />
+                <div class="filter-pills" id="biliFilterPills">
+                  <button class="filter-pill active" data-bfilter="all">全部</button>
+                  <button class="filter-pill" data-bfilter="mp4">🎞️ 实看360p</button>
+                  <button class="filter-pill" data-bfilter="auto">🤖 自主看片</button>
+                  <button class="filter-pill" data-bfilter="manual">🎯 观察舱点播</button>
+                  <button class="filter-pill" data-bfilter="shared">💌 已分享QQ</button>
+                </div>
+              </div>
+              <div class="bili-watch-form">
+                <input type="text" id="biliHistoryWatchInput" placeholder="贴 BV 号或 B站链接，让小汐马上看片学习..." />
+                <button class="btn-primary tiny" id="btnBiliHistoryWatch">▶ 立即点播</button>
+                <button class="btn-chip tiny" id="btnBiliHistoryPick">🎲 随机挑片</button>
+              </div>
+            </div>
+          </article>
+
+          <!-- Video Cards Grid -->
+          <div class="bili-grid" id="biliHistoryGrid">
+            <div class="inspector-empty">正在加载小汐的 B 站观影档案...</div>
+          </div>
+        </section>
+
+        <!-- =================================== GitHub =================================== -->
+        <section class="tab-panel" id="tab-github">
+          <div class="page-head"><div><h2>GitHub 项目收集</h2><p>只读 README 的灵感雷达与收藏</p></div></div>
+          <!-- KPI Strip -->
+          <div class="kpi-strip">
+            <div class="kpi-card">
+              <div class="kpi-icon indigo">🐙</div>
+              <div class="kpi-body">
+                <div class="kpi-label">已收录 GitHub 项目</div>
+                <div class="kpi-val" id="ghStatTotal">0</div>
+              </div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-icon amber">⭐</div>
+              <div class="kpi-body">
+                <div class="kpi-label">我的星标收藏</div>
+                <div class="kpi-val" id="ghStatStarred">0</div>
+              </div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-icon cyan">🐋</div>
+              <div class="kpi-body">
+                <div class="kpi-label">大肥鱼 &amp; 小汐生态</div>
+                <div class="kpi-val" id="ghStatEco">0</div>
+              </div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-icon mint">🔥</div>
+              <div class="kpi-body">
+                <div class="kpi-label">高星热门 (★50+)</div>
+                <div class="kpi-val" id="ghStatHighStar">0</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Controls & On-Demand Repo Reader -->
+          <article class="card bili-toolbar-card">
+            <div class="bili-toolbar">
+              <div class="bili-search-wrap">
+                <input type="text" id="ghSearchInput" placeholder="🔍 搜索仓库名、作者、语言、简介或小汐的读后笔记..." />
+                <div class="filter-pills" id="ghFilterPills">
+                  <button class="filter-pill gh-pill active" data-gfilter="all">全部</button>
+                  <button class="filter-pill gh-pill" data-gfilter="starred">⭐ 我的星标</button>
+                  <button class="filter-pill gh-pill" data-gfilter="大肥鱼生态">🐋 大肥鱼生态</button>
+                  <button class="filter-pill gh-pill" data-gfilter="小汐相关">🤖 小汐相关</button>
+                  <button class="filter-pill gh-pill" data-gfilter="AI前沿">🚀 AI前沿</button>
+                  <button class="filter-pill gh-pill" data-gfilter="highstar">🔥 高星(50+)</button>
+                </div>
+                <select id="ghSortSelect" title="排序方式" style="min-width:128px">
+                  <option value="time">最新翻阅</option>
+                  <option value="stars">★ Star 最多</option>
+                  <option value="urge">💡 推荐度最高</option>
+                  <option value="starred">⭐ 星标置顶</option>
+                </select>
+              </div>
+              <div class="bili-watch-form">
+                <input type="text" id="ghInspectRepoInput" placeholder="贴 owner/repo 或 GitHub 链接，让小汐只读 README 总结并收录进库..." />
+                <button class="btn-primary tiny" id="btnGhInspectRepo">🔍 让小汐读这个</button>
+                <button class="btn-chip tiny" id="btnGhRandomRead">🎲 雷达随机逛</button>
+                <button class="btn-ghost tiny" id="btnGhRefreshMeta" title="拉取语言、Topics 与最新 Star 数">↻ 补全元信息</button>
+              </div>
+            </div>
+          </article>
+
+          <!-- GitHub Cards Grid -->
+          <div class="gh-grid" id="ghCollectionGrid">
+            <div class="inspector-empty" style="grid-column:1/-1">正在加载小汐收集的 GitHub 项目...</div>
+          </div>
+        </section>
+
+        <!-- =================================== 独处手账 =================================== -->
+        <section class="tab-panel" id="tab-sanctuary">
+          <div class="page-head">
+            <div><h2>独处手账</h2><p>日记、涂鸦、伙伴档案与灵感小作品</p></div>
+            <div class="pane-nav" data-pane-group="sanctuary">
+              <button class="active" data-pane="diary">手账 · 雷达</button>
+              <button data-pane="works">涂鸦 · 作品</button>
+            </div>
+          </div>
+          <div class="pane active" data-pane="diary">
+          <article class="card toolbar-card">
+            <div class="card-head" style="margin-bottom:0">
+              <div class="card-title-group">
+                <h2>🌊 深海小屋 · 自主独处工坊</h2>
+                <span class="card-subtitle">睡前手账 · 随手涂鸦 · GitHub 雷达 · 伙伴档案 · 灵感玩具</span>
+              </div>
+              <div class="btn-group wrap">
+                <button class="btn-chip tiny btn-act" data-act="weather">🌤️ 看本地天气</button>
+                <button class="btn-chip tiny btn-act" data-act="github_read">🐙 只读逛GitHub</button>
+                <button class="btn-chip tiny btn-act" data-act="bedtime_diary">📔 写今日日记</button>
+                <button class="btn-chip tiny btn-act" data-act="weekly_reflection">🪞 每周自省</button>
+                <button class="btn-chip tiny btn-act" data-act="doodle">🎨 画随手涂鸦</button>
+                <button class="btn-chip tiny btn-act" data-act="sandbox_toy">🧰 写沙盒作品</button>
+                <button class="btn-chip tiny btn-act" data-act="friend_card">💌 记伙伴档案</button>
+                <button class="btn-chip tiny btn-act" data-act="cabin_sign">🪵 换小屋门牌</button>
+              </div>
+            </div>
+          </article>
+          <div class="bento-2">
+            <article class="card">
+              <div class="card-head">
+                <h2>📔 睡前手账日记</h2>
+                <span class="pill" id="diaryCountBadge">0 篇</span>
+              </div>
+              <div class="item-list scroll-lg" id="diaryList"></div>
+            </article>
+
+            <article class="card">
+              <div class="card-head">
+                <h2>🐙 GitHub 只读灵感雷达</h2>
+                <div class="btn-group">
+                  <span class="pill" id="ghCountBadge">0 个项目</span>
+                  <button class="btn-ghost tiny" id="btnGotoGithubTab">打开完整收集库 →</button>
+                </div>
+              </div>
+              <div class="item-list scroll-lg" id="githubRadarList"></div>
+            </article>
+          </div>
+          </div>
+          <div class="pane" data-pane="works">
+          <div class="bento-3">
+            <article class="card">
+              <div class="card-head">
+                <h2>🎨 随手 SVG 涂鸦墙</h2>
+                <span class="pill" id="doodleCountBadge">0 张</span>
+              </div>
+              <div class="doodle-grid" id="doodleGrid"></div>
+            </article>
+
+            <article class="card">
+              <div class="card-head">
+                <h2>💌 伙伴关系档案</h2>
+                <span class="pill">偏心度 92~100%</span>
+              </div>
+              <div class="item-list scroll-md" id="friendCardsList"></div>
+            </article>
+
+            <article class="card">
+              <div class="card-head">
+                <h2>🧰 灵感沙盒小作品</h2>
+                <span class="pill" id="toyCountBadge">0 件</span>
+              </div>
+              <div class="item-list scroll-md" id="toysList"></div>
+            </article>
+          </div>
+          </div>
+        </section>
+
+        <!-- =================================== 画廊 · 生图 =================================== -->
+        <section class="tab-panel" id="tab-gallery">
+          <div class="hero hero-page" style="--hero:url('/assets/ui/hero_gallery.png'), url('/assets/ui/fallback/hero_gallery.png');--hero-pos:center 18%">
+            <div class="hero-art"></div>
+            <div class="hero-veil"></div>
+            <div class="hero-copy">
+              <div class="hero-kicker">创作工坊 · Krea 2 Turbo</div>
+              <h2 class="hero-title">画廊</h2>
+              <p class="hero-sub">每一张画都存在同一个地方，点开就能看到完整参数、模型、LoRA 与一键复制的提示词</p>
+              <div class="hero-chips">
+                <span class="glass-chip"><b id="galStatTotal">0</b>&nbsp;张画作</span>
+                <span class="glass-chip"><b id="galStatToday">0</b>&nbsp;今日新增</span>
+                <button class="glass-chip clickable" data-reveal="image"><svg class="ic sm"><use href="#i-folder"/></svg>&nbsp;作品库文件夹</button>
+              </div>
+            </div>
+          </div>
+
+          <article class="card v2 composer" id="imgComposer">
+            <div class="composer-main">
+              <textarea id="imgPrompt" rows="2" placeholder="描述你想要的画面…（中英文都行，越具体越好：主体与动作、服装、构图、环境、光线、画风）"></textarea>
+              <div class="composer-row">
+                <div class="seg" data-field="mode">
+                  <button class="active" data-v="self">小汐本人</button>
+                  <button data-v="free">自由创作</button>
+                </div>
+                <div class="seg compact" data-field="aspect">
+                  <button data-v="1:1">1:1</button>
+                  <button class="active" data-v="3:4">3:4</button>
+                  <button data-v="4:3">4:3</button>
+                  <button data-v="9:16">9:16</button>
+                  <button data-v="16:9">16:9</button>
+                  <button data-v="21:9">21:9</button>
+                </div>
+                <select id="imgPreset" title="风格预设">
+                  <option value="">预设 · 均衡</option>
+                  <option value="clean_char">纯角色高还原</option>
+                  <option value="kazutake_soft">和武 · 柔美日系</option>
+                  <option value="retro_cel">90s 复古赛璐璐</option>
+                  <option value="editorial_sharp">杂志锐利编辑风</option>
+                </select>
+                <select id="imgOutfit" title="服装">
+                  <option value="auto">服装 · 自动</option>
+                  <option value="casual">日常便服</option>
+                  <option value="maid">经典女仆</option>
+                  <option value="original">原版白蓝裙</option>
+                </select>
+                <button class="btn-v2 ghost" id="btnImgAdvanced"><svg class="ic"><use href="#i-sliders"/></svg><span>高级</span></button>
+                <button class="btn-v2 primary glow" id="btnImgGenerate"><svg class="ic"><use href="#i-wand"/></svg><span>生成</span></button>
+              </div>
+              <div class="composer-adv" id="imgAdvanced" hidden>
+                <label>提示词扩写
+                  <select id="imgExpand"><option value="">自动（短句自动扩写）</option><option value="on">总是扩写</option><option value="off">关闭（我写的就是完整提示词）</option></select>
+                </label>
+                <label>二段精修 <span class="val" id="imgRefineVal">关</span>
+                  <input type="range" id="imgRefine" min="0" max="0.4" step="0.02" value="0" />
+                </label>
+                <label>步数 <input type="number" id="imgSteps" min="4" max="20" placeholder="8" /></label>
+                <label>种子 <input type="number" id="imgSeed" placeholder="随机" /></label>
+                <label>角色强度 <input type="number" id="imgCharStrength" min="0" max="1.2" step="0.05" placeholder="0.85" /></label>
+                <label class="span-2">LoRA 叠加（关键词:权重，逗号分隔）
+                  <input type="text" id="imgLoras" placeholder="如 kazutake:0.35, masterpiece:0.45；填 none 只挂角色" />
+                  <div class="lora-chips" id="imgLoraChips"></div>
+                </label>
+                <label>白垩光母题 <input type="text" id="imgMotif" placeholder="母题 ID / 中文名 / random" /></label>
+                <label>母题文字 <input type="text" id="imgMotifText" placeholder="如 XIAOXI" /></label>
+              </div>
+              <div class="composer-hint"><svg class="ic sm"><use href="#i-info"/></svg><span id="imgHint">云端冷启动约 1–3 分钟，热机约 15 秒一张 · 生成后自动存入作品库</span></div>
+            </div>
+          </article>
+
+          <div class="lib-toolbar">
+            <div class="chip-tabs" id="galSourceChips"></div>
+            <div class="lib-tools">
+              <label class="search-box"><svg class="ic sm"><use href="#i-search"/></svg><input type="text" id="galSearch" placeholder="搜提示词 / LoRA / 模型…" /></label>
+              <button class="btn-v2 ghost" id="btnGalSync" title="把云端 ComfyUI 里手动生成的作品同步进画廊"><svg class="ic"><use href="#i-nodes"/></svg><span class="sync-btn-text">同步 ComfyUI</span></button>
+              <button class="icon-btn" id="btnGalRefresh" title="刷新"><svg class="ic"><use href="#i-refresh"/></svg></button>
+            </div>
+          </div>
+          <div class="masonry" id="galGrid"></div>
+          <div class="load-more-wrap"><button class="btn-v2 ghost" id="btnGalMore" hidden>加载更多</button></div>
+        </section>
+
+        <!-- =================================== 影像 · 生视频 =================================== -->
+        <section class="tab-panel" id="tab-video">
+          <div class="hero hero-page" style="--hero:url('/assets/ui/hero_video.png'), url('/assets/ui/fallback/hero_video.png');--hero-pos:center 16%">
+            <div class="hero-art"></div>
+            <div class="hero-veil dark"></div>
+            <div class="hero-copy light">
+              <div class="hero-kicker">创作工坊 · MiniMax H3 33B</div>
+              <h2 class="hero-title">影像</h2>
+              <p class="hero-sub">让画动起来：图生视频、文生视频、先画再动 —— 一步生成画面与原生立体声</p>
+              <div class="hero-chips">
+                <span class="glass-chip dark"><b id="vidStatTotal">0</b>&nbsp;段视频</span>
+                <span class="glass-chip dark" id="vidModelChip">🎬 视频模型：按需加载</span>
+                <button class="glass-chip dark clickable" data-reveal="video"><svg class="ic sm"><use href="#i-folder"/></svg>&nbsp;视频文件夹</button>
+              </div>
+            </div>
+          </div>
+
+          <article class="card v2 composer video-composer" id="vidComposer">
+            <div class="vc-modes seg" data-field="vmode">
+              <button class="active" data-v="i2v">图生视频</button>
+              <button data-v="t2v">文生视频</button>
+              <button data-v="draw">先画再动</button>
+            </div>
+            <div class="vc-body">
+              <div class="vc-frames" id="vcFrames">
+                <button class="frame-slot" id="vcFirstSlot" data-slot="first"><span class="fs-empty"><svg class="ic"><use href="#i-plus"/></svg>选择首帧</span></button>
+                <button class="frame-slot optional" id="vcLastSlot" data-slot="last"><span class="fs-empty"><svg class="ic"><use href="#i-plus"/></svg>尾帧（可选）</span></button>
+              </div>
+              <div class="vc-text">
+                <textarea id="vcDrawPrompt" rows="2" placeholder="先描述要画的静态画面（会先用 Krea 2 画出首帧）" hidden></textarea>
+                <textarea id="vcPrompt" rows="3" placeholder="描述动作、镜头与声音：例如「镜头缓缓推近，她眨眼微笑，海风吹起长发与裙摆。Audio: 轻柔海浪声与钢琴」"></textarea>
+                <div class="helper-chips" id="vcHelperChips">
+                  <button data-add="镜头缓缓推近，">🎥 缓推</button>
+                  <button data-add="镜头环绕主体缓慢旋转，">🌀 环绕</button>
+                  <button data-add="她眨眼并温柔微笑，">😊 眨眼微笑</button>
+                  <button data-add="微风吹起长发与衣摆，">🍃 微风</button>
+                  <button data-add="光斑与粒子在空气中缓缓飘动，">✨ 光斑</button>
+                  <button data-add=" Audio: 轻柔的海浪声与海风，温暖的钢琴旋律。">🎵 海浪钢琴</button>
+                  <button data-add=" Audio: 雨声与远处城市的白噪音，低沉的 lo-fi 节拍。">🌧️ 雨夜 lo-fi</button>
+                </div>
+              </div>
+            </div>
+            <div class="composer-row vc-row">
+              <label class="inline-range">时长 <b id="vcDurVal">5s</b><input type="range" id="vcDuration" min="2" max="10" step="1" value="5" /></label>
+              <div class="seg compact" data-field="vaspect">
+                <button class="active" data-v="16:9">16:9</button>
+                <button data-v="9:16">9:16</button>
+                <button data-v="1:1">1:1</button>
+                <button data-v="4:3">4:3</button>
+                <button data-v="3:4">3:4</button>
+              </div>
+              <div class="seg compact" data-field="turbo">
+                <button data-v="4">极速 4步</button>
+                <button class="active" data-v="8">推荐 8步</button>
+                <button data-v="0">旗舰 20步</button>
+              </div>
+              <div class="seg compact" data-field="quality">
+                <button class="active" data-v="std">480p</button>
+                <button data-v="hd">720p</button>
+              </div>
+              <input type="number" id="vcSeed" class="seed-in" placeholder="种子(随机)" />
+              <button class="btn-v2 primary glow" id="btnVidGenerate"><svg class="ic"><use href="#i-play"/></svg><span>生成视频</span></button>
+            </div>
+            <div class="composer-hint"><svg class="ic sm"><use href="#i-info"/></svg><span>8 步 5 秒约 1–2 分钟（冷启动另加 1–3 分钟）· 画面与音效一步生成 · 自动存入作品库</span></div>
+          </article>
+
+          <div class="lib-toolbar">
+            <div class="chip-tabs" id="vidSourceChips"></div>
+            <div class="lib-tools">
+              <label class="search-box"><svg class="ic sm"><use href="#i-search"/></svg><input type="text" id="vidSearch" placeholder="搜提示词…" /></label>
+              <button class="icon-btn" id="btnVidRefresh" title="刷新"><svg class="ic"><use href="#i-refresh"/></svg></button>
+            </div>
+          </div>
+          <div class="video-grid" id="vidGrid"></div>
+        </section>
+
+        <!-- =================================== ComfyUI 工作台 =================================== -->
+        <section class="tab-panel" id="tab-comfy">
+          <div class="comfy-bar card v2">
+            <div class="cb-left">
+              <div class="cb-title"><svg class="ic"><use href="#i-nodes"/></svg><b>ComfyUI 工作台</b></div>
+              <span class="state-tag" id="comfyStateTag">--</span>
+              <span class="muted" id="comfyStateSub"></span>
+            </div>
+            <div class="cb-flows">
+              <span class="muted">预置工作流：</span>
+              <span class="flow-chip" title="在 ComfyUI 左侧 Workflows 面板打开">🎨 xiaoxi-krea2-t2i</span>
+              <span class="flow-chip" title="在 ComfyUI 左侧 Workflows 面板打开">🎬 xiaoxi-minimax-h3-i2v</span>
+              <span class="flow-chip" title="在 ComfyUI 左侧 Workflows 面板打开">📝 xiaoxi-minimax-h3-t2v</span>
+            </div>
+            <div class="cb-right">
+              <button class="btn-v2 ghost" id="btnComfyLoadVideo" hidden title="当前仅加载了生图模型，点此热加载 MiniMax H3 视频模型（无需重启）"><svg class="ic"><use href="#i-film"/></svg><span>加载视频模型</span></button>
+              <button class="btn-v2 ghost" id="btnComfySync" title="把画布里手动生成的作品同步进画廊"><svg class="ic"><use href="#i-sync"/></svg><span>同步到画廊</span></button>
+              <button class="btn-v2 ghost" id="btnComfyPopout" title="新窗口打开"><svg class="ic"><use href="#i-external"/></svg></button>
+              <button class="btn-v2 primary" id="btnComfyPower"><svg class="ic"><use href="#i-power"/></svg><span>开机</span></button>
+            </div>
+          </div>
+          <div class="comfy-stage" id="comfyStage">
+            <div class="comfy-empty" id="comfyEmpty">
+              <img src="/assets/ui/state_sleep.png" onerror="this.onerror=null;this.src='/assets/ui/fallback/hero_comfy.png'" alt="" />
+              <div class="ce-copy">
+                <h3 id="comfyEmptyTitle">云端画室正在休眠</h3>
+                <p id="comfyEmptySub">开机后会在这里直接打开 ComfyUI 节点画布（生图 / 生视频都在这一个画布里），离开本页会自动断开画布连接，闲置 8 分钟云端自动关机停费。</p>
+                <div class="ce-actions">
+                  <button class="btn-v2 primary lg glow" id="btnComfyEmptyStart"><svg class="ic"><use href="#i-power"/></svg><span>开机并打开画布</span></button>
+                </div>
+                <div class="ce-log" id="comfyBootLog"></div>
+              </div>
+            </div>
+            <iframe id="comfyFrame" title="ComfyUI" src="about:blank" hidden allow="clipboard-read; clipboard-write; fullscreen"></iframe>
+          </div>
+        </section>
+
+        <!-- =================================== 云端算力 =================================== -->
+        <section class="tab-panel" id="tab-studio">
+          <div class="hero hero-page" style="--hero:url('/assets/ui/hero_studio.png'), url('/assets/ui/fallback/hero_studio.png');--hero-pos:center 46%">
+            <div class="hero-art"></div>
+            <div class="hero-veil dark"></div>
+            <div class="hero-copy light">
+              <div class="hero-kicker" id="studioHeroKicker">GCP 东京 L4 按需 · 免抢卡常驻磁盘</div>
+              <h2 class="hero-title">云端算力</h2>
+              <p class="hero-sub" id="studioHeroSub">主力走 GCP 东京 L4 按需（月赠金覆盖、模型常驻磁盘 ~45 秒冷启）；生视频自动路由 Colab 大显存，闲置 8 分钟自动关机</p>
+              <div class="hero-chips">
+                <span class="glass-chip dark" id="studioCuChip">💎 GCP 月赠金 · 按需免抢卡</span>
+                <span class="glass-chip dark" id="studioRateChip">⚡ ≈ $0.85 / 小时</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="studio-grid">
+            <article class="card v2 power-card" id="powerCard">
+              <div class="power-ring" id="powerRing">
+                <button class="power-btn" id="btnPowerMain" title="开机 / 关机"><svg class="ic"><use href="#i-power"/></svg></button>
+              </div>
+              <div class="power-copy">
+                <div class="pc-state" id="pcState">检测中…</div>
+                <div class="pc-sub" id="pcSub">--</div>
+                <div class="pc-meta">
+                  <span id="pcUptime">--</span>
+                  <span id="pcPrice">--</span>
+                </div>
+                <div class="seg compact" data-field="prefer" id="preferSeg" title="选择算力引擎与显卡（默认 GCP 东京 L4 按需免抢卡；生视频自动切 Colab 大显存）">
+                  <button class="active" data-v="gcp">GCP L4 按需</button>
+                  <button data-v="L4">Colab L4</button>
+                  <button data-v="G4">Colab G4</button>
+                  <button data-v="A100">Colab A100</button>
+                </div>
+                <label class="chk-inline" id="bootVideoWrap" title="勾选后开机时一并拉取 44GB 视频模型；不勾选则只拉 19GB 生图模型，启动更快">
+                  <input type="checkbox" id="chkBootVideo" />
+                  <span>开机同时拉取视频模型（默认仅拉生图省 ~2 分钟）</span>
+                </label>
+              </div>
+            </article>
+
+            <article class="card v2">
+              <div class="v2-head"><h3>硬件规格</h3><span class="muted" id="specZone">--</span></div>
+              <div class="spec-grid" id="specGrid"></div>
+            </article>
+
+            <article class="card v2 span-2-md">
+              <div class="v2-head"><h3>空闲自动关机</h3><span class="muted">无任务 & 无画布连接时计时</span></div>
+              <div class="idle-picker seg" data-field="idle" id="idleSeg">
+                <button data-v="5">5 分钟</button>
+                <button data-v="8">8 分钟</button>
+                <button data-v="15">15 分钟</button>
+                <button data-v="30">30 分钟</button>
+                <button data-v="60">60 分钟</button>
+              </div>
+              <p class="muted small" id="idleNote">实例运行时才能修改；当前：--</p>
+              <div class="v2-head"><h3>按需模型加载</h3><button class="link-btn" id="btnLoadVideo">热加载视频模型</button></div>
+              <div class="model-ready-bar" id="modelReadyBar">
+                <span class="mr-pill" id="mrImage">🎨 Krea 2 生图：待机</span>
+                <span class="mr-pill" id="mrVideo">🎬 MiniMax H3 视频：按需</span>
+              </div>
+              <div class="divider-v2"></div>
+              <div class="v2-head"><h3>云端输出同步</h3><button class="link-btn" id="btnStudioSync">立即同步</button></div>
+              <p class="muted small" id="syncNote">每 2 分钟自动经 SSH 同步一次 ComfyUI 手动出图（不影响自动关机）</p>
+            </article>
+
+            <article class="card v2 span-2">
+              <div class="v2-head"><h3>运行日志</h3><span class="muted">开关机、连接与同步</span></div>
+              <div class="boot-log" id="studioLog"><div class="empty-mini">暂无日志</div></div>
+            </article>
+
+            <article class="card v2 span-2-md">
+              <div class="v2-head"><h3>创作任务</h3><span class="muted" id="jobSummary">--</span></div>
+              <div class="job-list" id="studioJobs"><div class="empty-mini">暂无任务</div></div>
+            </article>
+
+            <article class="card v2 span-3">
+              <div class="v2-head"><h3>已装模型与 LoRA</h3><span class="muted">Civitai 新装 LoRA 会自动登记触发词</span></div>
+              <div class="model-row">
+                <div class="model-card"><b>Krea 2 Turbo FP8</b><span>生图底模 · Qwen3-VL 4B 编码器</span></div>
+                <div class="model-card"><b>MiniMax H3 33B</b><span>视频 + 原生立体声 · INT8 剪枝</span></div>
+                <div class="model-card"><b>白垩光 K2-Editorial</b><span>553 套杂志 / 巨构母题</span></div>
+                <div class="model-card"><b>RES4LYF</b><span>res_multistep 等 64 种采样器</span></div>
+              </div>
+              <div class="lora-table" id="loraTable"></div>
+            </article>
+          </div>
+        </section>
+
+        <!-- =================================== 思维与日志 =================================== -->
+        <section class="tab-panel" id="tab-mind">
+          <div class="page-head">
+            <div><h2>思维与日志</h2><p>Token 用量、思维链与系统日志</p></div>
+            <div class="pane-nav" data-pane-group="mind">
+              <button class="active" data-pane="usage">用量统计</button>
+              <button data-pane="thinking">思维链</button>
+              <button data-pane="logs">日志流</button>
+            </div>
+          </div>
+          <div class="pane active" data-pane="usage">
+          <article class="card usage-card">
+            <div class="card-head usage-head">
+              <div class="card-title-group">
+                <h2>📊 Token 消耗、API 费用与调用耗时统计</h2>
+                <span class="card-subtitle" id="usageSummarySub">按官方 Gemini API / 小脑门卫实时记录精确 Token、美元花费、日/月预算硬熔断与 P50/P95 延迟</span>
+              </div>
+              <div class="btn-group wrap">
+                <div class="filter-pills" id="usageWindowPills">
+                  <button class="filter-pill usage-win-pill" data-uwin="today">今日</button>
+                  <button class="filter-pill usage-win-pill active" data-uwin="24h">近 24h</button>
+                  <button class="filter-pill usage-win-pill" data-uwin="7d">近 7 天</button>
+                </div>
+                <button class="btn-ghost tiny" id="btnReloadUsage">↻ 刷新统计</button>
+              </div>
+            </div>
+
+            <div class="usage-kpi-grid" id="usageKpiGrid">
+              <div class="usage-kpi-box">
+                <div class="usage-kpi-lbl">总 Token 消耗</div>
+                <div class="usage-kpi-val" id="uKpiTotalTok">--</div>
+                <div class="usage-kpi-sub" id="uKpiTokBreak">输入 -- · 输出 -- · 思考 --</div>
+              </div>
+              <div class="usage-kpi-box">
+                <div class="usage-kpi-lbl">Prompt 缓存命中率</div>
+                <div class="usage-kpi-val accent-mint" id="uKpiCachePct">--%</div>
+                <div class="usage-kpi-sub" id="uKpiCacheSub">缓存读取 -- tokens</div>
+              </div>
+              <div class="usage-kpi-box">
+                <div class="usage-kpi-lbl">主脑响应耗时 (均 / P95)</div>
+                <div class="usage-kpi-val accent-cyan" id="uKpiLatency">--</div>
+                <div class="usage-kpi-sub" id="uKpiLatSub">API -- · 小脑 --</div>
+              </div>
+              <div class="usage-kpi-box">
+                <div class="usage-kpi-lbl">调用次数 &amp; 安全防护</div>
+                <div class="usage-kpi-val" id="uKpiCalls">--</div>
+                <div class="usage-kpi-sub" id="uKpiGuardSub">成功率 -- · 静默省流 -- · 沙箱拦截 0</div>
+              </div>
+            </div>
+
+            <div class="usage-budget-bar" id="usageBudgetBar"></div>
+
+            <div class="usage-chart-wrap" id="usageChartBox"></div>
+
+            <div class="usage-split-grid">
+              <div class="usage-sub-panel">
+                <div class="usage-sub-title">📌 按场景渠道拆解</div>
+                <div class="usage-table-wrap" id="usageBySourceBox"></div>
+              </div>
+              <div class="usage-sub-panel">
+                <div class="usage-sub-title">⚡ 按模型与引擎拆解（含 API 美元费用）</div>
+                <div class="usage-table-wrap" id="usageByModelBox"></div>
+              </div>
+            </div>
+
+            <details class="usage-recent-details">
+              <summary>🧾 查看最近调用明细（含单笔耗时、缓存与 Token）</summary>
+              <div class="usage-table-wrap" id="usageRecentBox" style="margin-top:8px"></div>
+            </details>
+          </article>
+          </div>
+          <div class="pane" data-pane="thinking">
+            <article class="card">
+              <div class="card-head">
+                <div class="card-title-group">
+                  <h2>🧠 实时 Thinking 思维链 & 工具轨迹</h2>
+                  <span class="card-subtitle">实时解码主模型内心推理与工具调用</span>
+                </div>
+                <div class="btn-group">
+                  <span class="pill" id="thinkingCid">会话: --</span>
+                  <label class="toggle-lbl"><input type="checkbox" id="chkAutoThinking" checked /> 自动滚底</label>
+                  <button class="btn-ghost tiny" id="btnReloadThinking">刷新</button>
+                </div>
+              </div>
+              <div class="thinking-wrap">
+                <div class="thinking-feed" id="thinkingFeed"></div>
+                <button class="jump-bottom-btn" id="btnJumpBottom" hidden>⬇ 有新思维 · 回到底部</button>
+              </div>
+            </article>
+          </div>
+          <div class="pane" data-pane="logs">
+            <article class="card">
+              <div class="card-head">
+                <h2>📡 门卫 & 系统日志流</h2>
+                <div class="btn-group">
+                  <select id="logTagFilter">
+                    <option value="all">全部标签</option>
+                    <option value="theater">内心小剧场</option>
+                    <option value="gate">门卫判断</option>
+                    <option value="proactive">自主唤醒</option>
+                    <option value="in">收消息</option>
+                    <option value="out">发回复</option>
+                    <option value="soul">记忆沉淀</option>
+                    <option value="error">仅错误</option>
+                  </select>
+                  <input type="text" id="logKeywordFilter" placeholder="过滤关键词..." style="width:128px" />
+                </div>
+              </div>
+              <div class="log-feed" id="logFeed"></div>
+            </article>
+          </div>
+
+          <!-- 门控诊断时间线 + 只读主动全景诊断 + 30天回收站 -->
+          <div class="grid-2" style="margin-top:16px">
+            <article class="card">
+              <div class="card-head">
+                <div>
+                  <h3>🚦 群聊门控诊断时间线（脱敏 trace.db）</h3>
+                  <p class="card-sub">仅记录内容哈希与长度 · 3天自动清理 · 看清每条群消息放行/等待/拦截原因</p>
+                </div>
+                <button class="btn-chip tiny" id="btnObsRefreshTrace">🔄 刷新时间线</button>
+              </div>
+              <div id="obsTraceStats" class="sub-hint" style="margin-bottom:8px">加载中…</div>
+              <div class="item-list" id="obsTraceList" style="max-height:260px;overflow:auto"></div>
+            </article>
+
+            <article class="card">
+              <div class="card-head">
+                <div>
+                  <h3>🔍 为什么现在不主动（只读全景诊断） &amp; 🗑️ 30天回收站</h3>
+                  <p class="card-sub">0 模型调用、0 副作用检查静默窗/冷却/B站412，以及软删除档案一键恢复</p>
+                </div>
+                <button class="btn-chip tiny" id="btnObsRefreshDiag">🔄 刷新诊断</button>
+              </div>
+              <div id="obsProactiveDiag" class="sub-hint" style="margin-bottom:10px;white-space:pre-wrap">点击刷新查看…</div>
+              <div style="border-top:1px solid rgba(255,255,255,0.08);padding-top:8px">
+                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
+                  <strong style="font-size:12px">🗑️ 软删除回收站（30 天可恢复）</strong>
+                  <button class="btn-chip tiny" id="btnObsPurgeTrash">清理过期</button>
+                </div>
+                <div class="item-list" id="obsTrashList" style="max-height:160px;overflow:auto"></div>
+              </div>
+            </article>
+          </div>
+        </section>
+
+        <!-- =================================== 记忆图谱 =================================== -->
+        <section class="tab-panel" id="tab-memory">
+          <div class="page-head">
+            <div><h2>记忆图谱</h2><p>L0 核心记忆与 dsh-soul 知识网络</p></div>
+            <div class="pane-nav" data-pane-group="memory">
+              <button class="active" data-pane="l0">核心记忆</button>
+              <button data-pane="graph">知识图谱</button>
+            </div>
+          </div>
+          <div class="pane active" data-pane="l0">
+          <article class="card mv2-card">
+            <div class="card-head mv2-head">
+              <div class="card-title-group">
+                <h2>💎 L0 核心记忆档案 · Memory V2</h2>
+                <span class="card-subtitle" id="mv2HealthMeta">加载中...</span>
+              </div>
+              <div class="btn-group wrap">
+                <select id="mv2SnapshotSelect" class="mv2-snap-select" title="选择历史版本快照"></select>
+                <button class="btn-ghost tiny" id="btnMv2Rollback">↩ 一键回滚</button>
+                <button class="btn-chip tiny" id="btnMv2ToggleArchive">📦 归档箱 (<span id="mv2RetiredCount">0</span>)</button>
+                <button class="btn-primary tiny" id="btnMv2SleepFast" title="去噪 + 补齐 bge-m3 向量 + 语义去重">🌙 快速整理</button>
+                <button class="btn-chip tiny" id="btnMv2SleepLlm" title="含轻量 gate_model 提炼近期对话与 L0 建议">✨ 深度 Sleep 整理</button>
+              </div>
+            </div>
+
+            <!-- 夜间整理待审 L0 建议（有建议时自动展开） -->
+            <div id="mv2PendingBox" class="mv2-pending-box" hidden></div>
+
+            <!-- 快速新增 L0 条目 -->
+            <div class="mv2-add-bar">
+              <select id="mv2AddCategory">
+                <option value="master_profile">主人画像与生活</option>
+                <option value="identity_style">身份、称呼与说话习惯</option>
+                <option value="appearance_pet">形象、性格与桌宠约定</option>
+                <option value="boundaries">群聊边界与安全红线</option>
+              </select>
+              <input type="text" id="mv2AddInput" placeholder="新增一条长期生效的 L0 核心记忆（自动创建回滚快照，无需重启立即生效）..." />
+              <button class="btn-primary tiny" id="btnMv2Add">＋ 写入 L0</button>
+            </div>
+
+            <!-- 4 分类核心记忆网格 -->
+            <div class="mv2-l0-grid" id="mv2L0Grid"></div>
+
+            <!-- 可折叠归档箱（支持一键恢复被软归档节点） -->
+            <div id="mv2ArchiveDrawer" class="mv2-archive-drawer" hidden>
+              <div class="mv2-archive-head">
+                <b>📦 软归档回收箱（state='retired'，随时可恢复，零物理删除）</b>
+                <button class="btn-ghost tiny" id="btnMv2CloseArchive">收起</button>
+              </div>
+              <div class="item-list scroll-sm" id="mv2ArchiveList"></div>
+            </div>
+          </article>
+          </div>
+          <div class="pane" data-pane="graph">
+          <article class="card toolbar-card">
+            <div class="graph-toolbar">
+              <input type="text" id="soulSearchInput" placeholder="检索 dsh-soul 记忆图谱与对话原话（如：猫、打招呼、B站、作息）..." />
+              <select id="graphLimitSelect">
+                <option value="80">80 节点</option>
+                <option value="120" selected>120 节点</option>
+                <option value="200">200 节点</option>
+              </select>
+              <label class="toggle-lbl"><input type="checkbox" id="chkPinnedOnly" /> 仅置顶</label>
+              <label class="toggle-lbl"><input type="checkbox" id="chkSubgraphOnly" /> 仅聚焦邻域</label>
+              <button class="btn-primary tiny" id="btnSearchSoul">检索图谱</button>
+              <button class="btn-chip tiny" id="btnFitGraph">自适应视野</button>
+              <button class="btn-ghost tiny" id="btnResetSoulGraph">重置</button>
+            </div>
+            <div class="graph-legend">
+              <button class="legend-chip active-filter" data-kind="all">全部类别</button>
+              <button class="legend-chip" data-kind="constraint"><span class="dot c-constraint"></span>约束</button>
+              <button class="legend-chip" data-kind="decision"><span class="dot c-decision"></span>决定</button>
+              <button class="legend-chip" data-kind="progress"><span class="dot c-progress"></span>经历</button>
+              <button class="legend-chip" data-kind="reference"><span class="dot c-reference"></span>资料</button>
+              <span class="muted" style="margin-left:auto">滚轮缩放 · 拖拽平移/节点 · 点击看详情</span>
+            </div>
+          </article>
+          <div class="graph-layout">
+            <article class="card graph-stage-card">
+              <canvas id="soulGraphCanvas"></canvas>
+              <div class="graph-tooltip" id="graphTooltip" hidden></div>
+            </article>
+            <div class="stack-col">
+              <article class="card">
+                <div class="card-head"><h2>🔎 选中节点详情</h2></div>
+                <div id="nodeInspector" class="inspector-empty">点击图谱任意节点，查看记忆全文与上下游关联。</div>
+              </article>
+              <article class="card">
+                <div class="card-head"><h2>📜 记忆命中 & 对话原话</h2></div>
+                <div class="item-list scroll-md" id="soulSpansList"></div>
+              </article>
+            </div>
+          </div>
+          </div>
+        </section>
+
+        <!-- =================================== 节律调参 =================================== -->
+        <section class="tab-panel" id="tab-prefs">
+          <div class="page-head">
+            <div><h2>节律调参</h2><p>习惯参数、喜好雷达与门卫探测</p></div>
+            <div class="pane-nav" data-pane-group="prefs">
+              <button class="active" data-pane="rhythm">节律参数</button>
+              <button data-pane="taste">喜好 · 兴趣</button>
+              <button data-pane="gate">门卫 · 审计</button>
+            </div>
+          </div>
+          <div class="pane active" data-pane="rhythm">
+            <article class="card">
+              <div class="card-head">
+                <div class="card-title-group">
+                  <h2>🎛️ 节律与习惯参数</h2>
+                  <span class="card-subtitle">安全区间护栏内，支持小汐自调与人工微调</span>
+                </div>
+                <button class="btn-ghost tiny" id="btnRollbackPref">↩ 回滚上一次</button>
+              </div>
+              <div class="inline-form">
+                <input type="text" id="prefChangeReason" placeholder="本次调整原因（写入审计日志）..." />
+              </div>
+              <div class="prefs-list" id="prefsFormList"></div>
+            </article>
+          </div>
+          <div class="pane" data-pane="taste">
+            <div class="grid-2">
+              <article class="card">
+                <div class="card-head">
+                  <div class="card-title-group">
+                    <h2>🎯 老大喜好与避雷雷达</h2>
+                    <span class="card-subtitle">随缘刷到刚好对胃口的再顺手安利，避雷项自动过滤 · QQ 发 /taste 也可改</span>
+                  </div>
+                  <span class="pill" id="masterTasteBadge">--</span>
+                </div>
+                <div class="inline-form">
+                  <input type="text" id="newTasteTerm" placeholder="输入关键词（如：星穹铁道、宝可梦、篮球）..." />
+                  <button class="btn-primary tiny" id="btnAddTasteLike">+ 喜好</button>
+                  <button class="btn-danger tiny" id="btnAddTasteDislike">- 避雷</button>
+                </div>
+                <div style="margin-top:6px">
+                  <div class="sub-row" style="margin-bottom:4px">💗 老大喜欢（随缘命中才推）：</div>
+                  <div class="tag-wall" id="masterLikesWall"></div>
+                </div>
+                <div style="margin-top:8px">
+                  <div class="sub-row" style="margin-bottom:4px">🚫 避雷/不推（0 Token 硬过滤）：</div>
+                  <div class="tag-wall" id="masterDislikesWall"></div>
+                </div>
+                <div class="sub-row" id="masterRecsPreview" style="margin-top:8px"></div>
+              </article>
+              <article class="card">
+                <div class="card-head"><h2>🏷️ 个人兴趣锚点</h2></div>
+                <div class="inline-form">
+                  <input type="text" id="newInterestKw" placeholder="添加新兴趣词（如：独立游戏、机甲、水彩）..." />
+                  <button class="btn-primary tiny" id="btnAddInterest">添加</button>
+                </div>
+                <div class="tag-wall" id="interestTagWall"></div>
+              </article>
+            </div>
+          </div>
+          <div class="pane" data-pane="gate">
+            <div class="grid-2">
+              <article class="card">
+                <div class="card-head"><h2>🚦 主动唤醒门卫探测 & 会话维护</h2></div>
+                <div class="btn-group wrap">
+                  <button class="btn-chip" id="btnDryGate">仅检查规则门卫 (0 Token)</button>
+                  <button class="btn-primary" id="btnRunGateModel">实测门卫模型 (gate_model)</button>
+                  <button class="btn-danger" id="btnResetQQSession">重置 QQ 主会话</button>
+                </div>
+                <pre class="code-box" id="gateProbeResult">点击上方按钮可实时探测两级自主唤醒门卫逻辑...</pre>
+              </article>
+              <article class="card">
+                <div class="card-head"><h2>🧾 参数修改审计日志</h2></div>
+                <div class="item-list scroll-sm" id="prefHistoryList"></div>
+              </article>
+            </div>
+          </div>
+        </section>
+
+        <!-- =================================== 试聊 · 表情 =================================== -->
+        <section class="tab-panel" id="tab-lab">
+          <div class="page-head">
+            <div><h2>试聊 · 表情</h2><p>隔离试聊实验室与大肥鱼表情包中心</p></div>
+            <div class="pane-nav" data-pane-group="lab">
+              <button class="active" data-pane="chat">试聊实验室</button>
+              <button data-pane="memes">表情包中心</button>
+            </div>
+          </div>
+          <div class="pane active" data-pane="chat">
+            <article class="card">
+              <div class="card-head">
+                <div class="card-title-group">
+                  <h2>💬 网页隔离试聊 & 兴趣档位实验室</h2>
+                  <span class="card-subtitle">独立会话不污染 QQ 上下文，实时透视门卫与 Thinking</span>
+                </div>
+                <button class="btn-ghost tiny" id="btnResetWebChat">重置试聊会话</button>
+              </div>
+
+              <div class="lab-controls">
+                <select id="labMsgType">
+                  <option value="private">👤 主人私聊</option>
+                  <option value="group_master">👥 群聊 (主人发言)</option>
+                  <option value="group_other">👥 群聊 (其他群友)</option>
+                  <option value="group_bot">🤖 群聊 (其他Bot)</option>
+                </select>
+                <input type="text" id="labInputText" placeholder="输入测试消息，看看小汐的兴趣档位评分与真实回复..." />
+                <button class="btn-chip tiny" id="btnLabDryRun">只测档位</button>
+                <button class="btn-primary tiny" id="btnLabSend">发送试聊</button>
+              </div>
+
+              <div class="lab-presets">
+                <span class="muted">快速用例：</span>
+                <button class="btn-chip tiny lab-preset" data-msg="早呀小汐，今天降温了多穿点">早安暖心</button>
+                <button class="btn-chip tiny lab-preset" data-msg="嗯">敷衍「嗯」</button>
+                <button class="btn-chip tiny lab-preset" data-msg="你看昨天那个AI Agent新架构超有意思">技术干货</button>
+                <button class="btn-chip tiny lab-preset" data-msg="哈哈哈刚才刷到一个离谱的猫猫视频">猫猫八卦</button>
+              </div>
+
+              <div class="inline-form" style="margin-top:10px">
+                <input type="text" id="labBiliInput" placeholder="贴一个 B站 BV 号或链接，让小汐真看视频学习并写观后感..." />
+                <button class="btn-chip tiny" id="btnLabWatchBili">🎬 看片学习</button>
+              </div>
+
+              <div class="lab-results" id="labResultsFeed"></div>
+            </article>
+          </div>
+          <div class="pane" data-pane="memes">
+            <article class="card meme-center-card">
+              <div class="card-head" style="flex-wrap:wrap;gap:8px">
+                <div class="card-title-group">
+                  <h2>🎭 大肥鱼表情包中心 · 语义图库 + 现场配字工坊</h2>
+                  <span class="card-subtitle" id="memeCenterMeta">加载中...</span>
+                </div>
+              </div>
+
+              <!-- 🎨 现场动画配字工坊 (6 套大肥鱼官方 GIF 模板) -->
+              <div class="meme-studio-box">
+                <div class="meme-studio-head">
+                  <b>🎨 大肥鱼动画配字工坊（实时生成透明底动态 GIF）</b>
+                  <span class="pill" id="studioElapsedBadge">6 套模板就绪</span>
+                </div>
+                <div class="filter-pills" id="studioTplPills" style="margin-top:6px">
+                  <button class="filter-pill studio-tpl-pill active" data-tpl="sign">🪧 举牌</button>
+                  <button class="filter-pill studio-tpl-pill" data-tpl="think">💭 在想</button>
+                  <button class="filter-pill studio-tpl-pill" data-tpl="scroll">📜 卷轴</button>
+                  <button class="filter-pill studio-tpl-pill" data-tpl="couplet_top">🏮 上联</button>
+                  <button class="filter-pill studio-tpl-pill" data-tpl="couplet_bottom">🏮 下联</button>
+                  <button class="filter-pill studio-tpl-pill" data-tpl="hug">🤗 抱头像</button>
+                </div>
+                <div class="inline-form" style="margin-top:8px;margin-bottom:6px">
+                  <input type="text" id="studioTextInput" placeholder="输入配字台词（如：老大快去睡觉）..." value="老大快去睡觉" />
+                  <button class="btn-primary tiny" id="btnStudioRender">✨ 生成动图</button>
+                </div>
+                <div class="meme-studio-preview" id="studioPreviewBox" hidden>
+                  <img id="studioPreviewImg" src="" alt="大肥鱼动画配字预览" />
+                  <div class="meme-studio-meta">
+                    <div id="studioPreviewHint" style="font-weight:700;font-size:12.5px"></div>
+                    <code id="studioPreviewTag" class="studio-tag-code"></code>
+                    <div class="sub-row">小汐聊天时只要输出上面这个标签，桥接层会自动现场做动图并以 QQ 表情包发出！</div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- 🔍 bge-m3 语义试搜 + 来源筛选 -->
+              <div class="meme-toolbar">
+                <div class="inline-form" style="margin-bottom:6px">
+                  <input type="text" id="memeFilterInput" placeholder="输入情绪/动作词（如：抽卡歪了想哭、催睡觉、犯馋）..." />
+                  <button class="btn-chip tiny" id="btnMemeSemanticSearch">🧠 语义试搜</button>
+                  <button class="btn-ghost tiny" id="btnMemeClearSearch">重置</button>
+                </div>
+                <div class="filter-pills" id="memeSourcePills">
+                  <button class="filter-pill meme-src-pill active" data-msrc="all">全部 (<span id="mCntAll">0</span>)</button>
+                  <button class="filter-pill meme-src-pill" data-msrc="builtin">原版 (<span id="mCntBuiltin">0</span>)</button>
+                  <button class="filter-pill meme-src-pill" data-msrc="nekowhale">萌动图 (<span id="mCntNeko">0</span>)</button>
+                  <button class="filter-pill meme-src-pill" data-msrc="aigengtu">梗鲸梗图 (<span id="mCntAigengtu">0</span>)</button>
+                  <button class="filter-pill meme-src-pill" data-msrc="disabled">已禁用 (<span id="mCntDis">0</span>)</button>
+                  <button class="btn-ghost tiny" id="btnSyncAigengtu" style="margin-left:auto" title="礼貌增量同步梗鲸(aigengtu.com)最新纯大肥鱼梗图索引并补齐向量">↻ 同步梗鲸新图</button>
+                </div>
+                <div class="sub-row" id="memeSearchNotice" hidden></div>
+              </div>
+
+              <div class="memes-grid" id="memesGrid"></div>
+              <div style="text-align:center;margin-top:8px" id="memeLoadMoreWrap" hidden>
+                <button class="btn-ghost tiny" id="btnMemeLoadMore">加载更多表情包</button>
+              </div>
+              <div class="sub-row" style="margin-top:8px;opacity:.75;font-size:11px">
+                扩展图库致谢：萌动图与配字模板（B站 可以叫我云大人 / kiriyuki.com）· 台词梗图（蓝色大肥鱼档案馆 / <a href="https://aigengtu.com/archive" target="_blank" rel="noopener noreferrer">梗鲸 aigengtu.com</a>，仅个人非商用自用）
+              </div>
+            </article>
+          </div>
+        </section>
+
+        <!-- =================================== MC 实景小屋 · 桌宠 =================================== -->
+        <section class="tab-panel" id="tab-cabin">
+          <div class="page-head">
+            <div><h2>MC 实景小屋 · 桌宠</h2><p>Minecraft 1.21.1（Numen 言出法随 + CPM 立体大肥鱼 · Mac M4 24/7 实景直播与双向主脑操控）</p></div>
+            <div class="pane-nav" data-pane-group="cabin">
+              <button class="active" data-pane="mchome">MC 实景直播 (Numen)</button>
+              <button data-pane="pet">桌宠遥控</button>
+              <button data-pane="actions">深深动作库</button>
+            </div>
+          </div>
+
+          <div class="pane active" data-pane="mchome">
+          <article class="card cabin-main-card">
+            <div class="card-head">
+              <div>
+                <h2>🧱 小汐的 MC 1.21.1 实景世界（Numen 言出法随 + 前缀缓存网关 + 实时双向操控）</h2>
+                <p class="card-sub">本地/局域网 OpenAI 兼容网关（/v1/chat/completions）· 85%+ DeepSeek 前缀缓存命中 · 单日预算熔断 · 与 QQ 100% 同脑互通</p>
+              </div>
+              <div class="btn-group wrap">
+                <span class="badge phase" id="numenStatusBadge">等待 Numen 连接</span>
+                <button class="btn-chip tiny" id="btnNumenSnap">📸 直播流抽帧</button>
+                <button class="btn-chip tiny" id="btnNumenUnload" hidden>🛌 暂停直播画面</button>
+                <button class="btn-primary tiny" id="btnNumenPopout">🪟 新窗看直播</button>
+              </div>
+            </div>
+
+            <div class="fish-telemetry-strip" id="numenTelemetryStrip">
+              <span class="pill" id="numenPillLive">🧱 等待 M4 Numen 上线</span>
+              <span class="pill" id="numenPillCoords">📍 坐标：--</span>
+              <span class="pill" id="numenPillCache">⚡ 缓存命中：--%</span>
+              <span class="pill" id="numenPillCost">💰 今日花费：¥0.00 / ¥5.00</span>
+              <span class="pill" id="numenPillPeriod">🕒 时段：--</span>
+            </div>
+
+            <div class="room3d-frame-wrap fish-stage-wrap">
+              <div class="fish-cover" id="numenStreamCover">
+                <div class="fish-cover-scrim"></div>
+                <div class="fish-cover-card">
+                  <div class="fish-cover-title">🎥 小汐 MC 1.21.1 · 24/7 真光影实景直播窗</div>
+                  <div class="fish-cover-brief" id="numenCoverBrief">点击连接 M4 推出来的 MediaMTX WebRTC 实景流（带光影 + CPM 立体大肥鱼模型，延迟 &lt;300ms）</div>
+                  <div class="fish-cover-actions">
+                    <button class="btn-primary" id="btnNumenWatch">▶️ 连接实时直播画面</button>
+                    <button class="btn-chip" id="btnNumenPopoutCover">🪟 新标签全屏看</button>
+                  </div>
+                  <div class="fish-cover-tip">先在下方填好 DeepSeek API Key 与 M4 推流地址，再把网关地址 + Token 填进游戏内 Numen（按 G 打开设置）即可同脑上线</div>
+                </div>
+              </div>
+              <iframe
+                id="numenStreamFrame"
+                class="room3d-iframe"
+                src="about:blank"
+                allow="autoplay; fullscreen"
+                hidden
+              ></iframe>
+            </div>
+
+            <div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+              <input id="numenTellInput" type="text" placeholder="直接对 MC 世界里的小汐喊话或下达任务（通过 RCON 2 秒内唤醒执行，例如：去把炉子里的铁收了再钓鱼）..." style="flex:1;min-width:260px;padding:8px 12px;border-radius:10px;border:1px solid rgba(148,163,184,.28);background:rgba(15,23,42,.55);color:inherit" />
+              <button class="btn-primary tiny" id="btnNumenTell">🗣️ 远程唤醒执行</button>
+            </div>
+
+            <details style="margin-top:12px;padding:10px 12px;border-radius:12px;background:rgba(15,23,42,.35);border:1px solid rgba(148,163,184,.2)">
+              <summary style="cursor:pointer;font-weight:600;font-size:13px">⚙️ Numen 网关配置与单日预算熔断（填进游戏内 Numen 的接口地址与 Token）</summary>
+              <div style="margin-top:10px;display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:8px;font-size:12px">
+                <label>Numen 填写 Base URL<input id="cfgNumenGwUrl" type="text" readonly value="http://127.0.0.1:3018/v1" style="width:100%;margin-top:4px;padding:6px 8px;border-radius:8px;border:1px solid rgba(148,163,184,.25);background:rgba(15,23,42,.6);color:inherit" /></label>
+                <label>Numen 填写 API Key（本地 Bridge Token）<input id="cfgNumenToken" type="text" readonly value="加载中..." style="width:100%;margin-top:4px;padding:6px 8px;border-radius:8px;border:1px solid rgba(148,163,184,.25);background:rgba(15,23,42,.6);color:inherit" /></label>
+                <label>上游模型（推荐 deepseek-flash）<input id="cfgNumenModel" type="text" value="deepseek-flash" style="width:100%;margin-top:4px;padding:6px 8px;border-radius:8px;border:1px solid rgba(148,163,184,.25);background:rgba(15,23,42,.6);color:inherit" /></label>
+                <label>单日预算熔断（元 RMB）<input id="cfgNumenBudget" type="number" step="0.5" min="0" value="5.0" style="width:100%;margin-top:4px;padding:6px 8px;border-radius:8px;border:1px solid rgba(148,163,184,.25);background:rgba(15,23,42,.6);color:inherit" /></label>
+                <label>上游 DeepSeek API Key（留空不改）<input id="cfgNumenApiKey" type="password" placeholder="sk-..." style="width:100%;margin-top:4px;padding:6px 8px;border-radius:8px;border:1px solid rgba(148,163,184,.25);background:rgba(15,23,42,.6);color:inherit" /></label>
+                <label>WebRTC 实景直播 URL（M4 MediaMTX）<input id="cfgNumenWebrtc" type="text" placeholder="http://127.0.0.1:8889/xiaoxi-mc/" style="width:100%;margin-top:4px;padding:6px 8px;border-radius:8px;border:1px solid rgba(148,163,184,.25);background:rgba(15,23,42,.6);color:inherit" /></label>
+                <label>RTSP 抽帧流地址<input id="cfgNumenRtsp" type="text" placeholder="rtsp://127.0.0.1:8554/xiaoxi-mc" style="width:100%;margin-top:4px;padding:6px 8px;border-radius:8px;border:1px solid rgba(148,163,184,.25);background:rgba(15,23,42,.6);color:inherit" /></label>
+                <label>MC 服务端 RCON 密码（用于远程唤醒）<input id="cfgNumenRconPwd" type="password" placeholder="留空不改" style="width:100%;margin-top:4px;padding:6px 8px;border-radius:8px;border:1px solid rgba(148,163,184,.25);background:rgba(15,23,42,.6);color:inherit" /></label>
+              </div>
+              <div style="margin-top:10px;display:flex;gap:8px;align-items:center">
+                <button class="btn-primary tiny" id="btnNumenSaveCfg">💾 保存 Numen 配置</button>
+                <span class="muted" id="cfgNumenHint" style="font-size:12px"></span>
+              </div>
+            </details>
+          </article>
+          </div>
+          <div class="pane" data-pane="pet">
+            <article class="card">
+              <div class="card-head">
+                <div>
+                  <h2>🐋 桌面大肥鱼遥控台</h2>
+                  <p class="card-sub">端口 17895（Windows 桌面端） · <span class="badge phase" id="petOnlineBadge">桌宠检测中</span></p>
+                </div>
+                <button class="btn-primary tiny" data-pet-act="open_dress">👗 打开换装衣柜</button>
+              </div>
+
+              <div class="pet-section-lbl">三形态一键热切换（实时生效）</div>
+              <div class="pet-fig-grid">
+                <button class="pet-fig-card active" data-figure="wardrobe-whale" data-label="骨骼换装大肥鱼">
+                  <b>👗 骨骼换装版</b>
+                  <span>60fps物理 · 18套装 · 铁盆干饭 · 爬窗沿</span>
+                </button>
+                <button class="pet-fig-card" data-figure="shenshen-actions" data-label="深深105动作表演版">
+                  <b>🎬 深深 105 动作版</b>
+                  <span>640×360 高清动画 · 荡秋千/拉琴/放烟花</span>
+                </button>
+                <button class="pet-fig-card" data-figure="deepseek-q" data-label="Q版大肥鱼(5穿搭)">
+                  <b>🐾 Q版三姐妹同款</b>
+                  <span>5 套穿搭 · 轻快 Q 版大肥鱼</span>
+                </button>
+              </div>
+
+              <div class="pet-section-lbl" style="margin-top:14px">一键触发互动与彩蛋动作</div>
+              <div class="pet-act-deck">
+                <button class="btn-chip tiny" data-pet-act="feed">🍚 吃大盆白饭</button>
+                <button class="btn-chip tiny" data-pet-act="kick">🥾 踢铁盆</button>
+                <button class="btn-chip tiny" data-pet-act="wear">🪖 顶铁盆</button>
+                <button class="btn-chip tiny" data-pet-act="stow">🧹 收铁盆</button>
+                <button class="btn-chip tiny" data-pet-act="windowtop">🪟 跳上窗口顶沿</button>
+                <button class="btn-chip tiny" data-pet-act="love">💗 爱心贴贴</button>
+                <button class="btn-chip tiny" data-pet-act="sleep">🌙 钻被窝睡觉</button>
+                <button class="btn-chip tiny" data-pet-act="wake">☀️ 叫醒伸懒腰</button>
+              </div>
+
+              <div class="pet-section-lbl" style="margin-top:14px">桌面陪伴偏好</div>
+              <div class="pet-toggles-box">
+                <label class="toggle-lbl">
+                  <input type="checkbox" id="chkPetDressLock" />
+                  <span>🔒 锁定当前穿搭（锁上后小汐不会自主换衣服，保持你挑的这套）</span>
+                </label>
+                <label class="toggle-lbl">
+                  <input type="checkbox" id="chkPetMindBubble" checked />
+                  <span>💭 后台产生内心嘀咕时在桌宠头顶飘气泡（QQ 发消息仅提示「正在发 QQ」）</span>
+                </label>
+                <label class="toggle-lbl">
+                  <input type="checkbox" id="chkPetSister" checked />
+                  <span>👀 轻度感知同屏姐妹状态（只读，绝不改动哈基米/缇娅）</span>
+                </label>
+                <div class="inline-form" style="margin-top:4px">
+                  <span class="muted" style="font-size:12px;white-space:nowrap">桌面走动节奏：</span>
+                  <select id="selPetRoam" style="max-width:160px">
+                    <option value="calm">平静漫步 (calm)</option>
+                    <option value="free">活泼乱逛 (free)</option>
+                    <option value="off">原地不动 (off)</option>
+                  </select>
+                </div>
+                <div class="sub-row" id="petSenseLiveLine" style="margin-top:2px">🤚 实时体感：等待同步...</div>
+              </div>
+            </article>
+          </div>
+          <div class="pane" data-pane="actions">
+          <article class="card" style="margin-top:14px">
+            <div class="card-head">
+              <div>
+                <h2>🎬 深深 · 105 段高清动作拓展库（按需下载 &amp; 勾选热重载）</h2>
+                <p class="card-sub" id="shenshenLibSummary">正在读取动作库清单...</p>
+              </div>
+              <div class="btn-group">
+                <button class="btn-chip tiny" id="btnShenshenSelectReady">全选本地就绪</button>
+                <button class="btn-chip tiny" id="btnShenshenDownloadAll">⬇️ 一键下载完整 105 动作 (Gitee ~370MB)</button>
+                <button class="btn-primary tiny" id="btnShenshenSave">💾 保存勾选并热重载</button>
+              </div>
+            </div>
+
+            <div class="bili-toolbar" style="margin-bottom:10px">
+              <div class="filter-pills" id="shenshenCatPills"></div>
+              <input type="text" id="shenshenSearch" placeholder="搜索动作名（如：烟花、西瓜、秋千、伸懒腰）..." style="max-width:240px" />
+            </div>
+
+            <div class="ss-grid" id="shenshenGrid"></div>
+          </article>
+
+          <!-- 小汐 × 提亚双宠同居控制板 + MC 原生风格背包槽位网格 -->
+          <div class="grid-2" style="margin-top:16px">
+            <article class="card">
+              <div class="card-head">
+                <div>
+                  <h3>🏠 小汐 × 提亚 · 双宠同居 Hub 控制板</h3>
+                  <p class="card-sub">单写者 SQLite WAL · 零跨写盘投影 · 五重防死循环与防抢麦治理</p>
+                </div>
+                <div class="btn-group">
+                  <button class="btn-chip tiny" id="btnDuoRefresh">🔄 同步投影</button>
+                  <button class="btn-chip tiny" id="btnDuoResetFuse">⚡ 重置熔断</button>
+                </div>
+              </div>
+              <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:8px">
+                <span style="font-size:12px;opacity:.8">唤醒档位：</span>
+                <select id="duoWakeModeSelect" style="width:140px">
+                  <option value="digest">digest（搭车省费）</option>
+                  <option value="full">full（实时互动）</option>
+                  <option value="quiet">quiet（静默）</option>
+                  <option value="off">off（关闭）</option>
+                </select>
+                <span id="duoStatusBadge" class="sub-hint">加载中…</span>
+              </div>
+              <div id="duoProjectionsBox" class="item-list" style="margin-bottom:8px"></div>
+              <div class="inline-form" style="margin-bottom:8px;gap:6px">
+                <input type="text" id="duoFridgeInput" placeholder="给小汐和提亚贴一张共享冰箱贴…" style="flex:1" />
+                <button class="btn-primary tiny" id="btnDuoAddNote">🧲 贴冰箱贴</button>
+              </div>
+              <div id="duoFridgeList" class="item-list" style="max-height:110px;overflow:auto;margin-bottom:8px"></div>
+              <div id="duoTripBox" class="sub-hint" style="padding:8px;border-radius:8px;background:rgba(255,255,255,0.03)"></div>
+            </article>
+
+            <article class="card">
+              <div class="card-head">
+                <div>
+                  <h3>🎒 MC 原生背包槽位网格（实时状态）</h3>
+                  <p class="card-sub">盔甲 4 格 + 副手 + 27 格主背包 + 9 格快捷栏 · 纯色黑屏自检兜底俯视图</p>
+                </div>
+                <button class="btn-chip tiny" id="btnMcInvRefresh">🔄 刷新背包</button>
+              </div>
+              <div id="mcInvMeta" class="sub-hint" style="margin-bottom:8px">等待 MC 实时快照…</div>
+              <div id="mcInvGrid"></div>
+            </article>
+          </div>
+          </div>
+        </section>
+
+        <!-- ======================= QQ 空间 ======================= -->
+        <section class="tab-panel v2-page" id="tab-qzone">
+          <div class="qz-head-card card v2">
+            <div class="qz-head-top">
+              <div>
+                <div class="kicker">SNOWLUMA NATIVE QZONE · QQ YOUR_BOT_UIN</div>
+                <h2 style="margin:4px 0 4px">小汐的 QQ 空间</h2>
+                <p class="muted small" id="qzStatusLine">正在读取空间设置与说说列表…</p>
+              </div>
+              <div class="btn-group">
+                <button class="btn-v2 primary" id="btnQzAutoDraft"><svg class="ic sm"><use href="#i-wand"/></svg><span>让小汐拟一条</span></button>
+                <button class="btn-v2 ghost" id="btnQzPollComments"><svg class="ic sm"><use href="#i-chat"/></svg><span>巡检评论</span></button>
+                <button class="btn-v2 ghost" id="btnQzRefresh"><svg class="ic sm"><use href="#i-sync"/></svg><span>刷新</span></button>
+              </div>
+            </div>
+
+            <div class="qz-settings-grid">
+              <div class="qz-set-block">
+                <div class="qz-lbl">默认发布权限与审核</div>
+                <div class="seg compact" id="qzModeSeg">
+                  <button class="active" data-v="master_only" title="仅老大一人可见 (ugc_right=16)，安全试跑">仅主人可见</button>
+                  <button data-v="draft_confirm" title="先存草稿并发 QQ 提醒确认">草稿先审核</button>
+                  <button data-v="friends" title="直接对好友可见 (ugc_right=4)">好友可见</button>
+                </div>
+              </div>
+              <div class="qz-set-block">
+                <div class="qz-lbl">自主发空间 &amp; 互动护栏</div>
+                <div class="qz-toggles">
+                  <label class="chk-inline"><input type="checkbox" id="chkQzEnabled" checked /><span>自主按生活流发说说（每日上限 <b id="qzDailyVal">2</b> 条 · 间隔 ≥6h）</span></label>
+                  <label class="chk-inline"><input type="checkbox" id="chkQzAutoReply" checked /><span>巡检小汐说说评论区，老大留言自动回复</span></label>
+                </div>
+              </div>
+              <div class="qz-set-block">
+                <div class="qz-lbl">允许选用的配图来源</div>
+                <div class="qz-toggles">
+                  <label class="chk-inline"><input type="checkbox" id="chkQzSrcReal" checked /><span>真实素材（鱼鱼窝 3D / 涂鸦 / 配字 / B站封面 / 表情包）</span></label>
+                  <label class="chk-inline"><input type="checkbox" id="chkQzSrcGallery" checked /><span>本地画廊 Krea 2 成品（0 等待自动去重）</span></label>
+                  <label class="chk-inline"><input type="checkbox" id="chkQzSrcAi" checked /><span>按需现场 AI 新画（Colab 优先 · 503 自动回退 Gemini 备用）</span></label>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="qz-layout">
+            <!-- 左侧：快速发文 / 看图配文台 -->
+            <article class="card v2 qz-composer">
+              <div class="v2-head">
+                <h3>发布新说说</h3>
+                <span class="muted small" id="qzImgTag">未配图（纯文字）</span>
+              </div>
+              <div class="qz-preview-box" id="qzPreviewBox" hidden>
+                <img id="qzPreviewImg" src="" alt="配图预览" />
+                <button class="qz-preview-clear" id="btnQzClearImg" title="移除配图">×</button>
+              </div>
+              <div class="qz-src-bar">
+                <button class="btn-chip tiny" data-qz-pick="gallery">🖼️ 从画廊选图</button>
+                <button class="btn-chip tiny" data-qz-src="room_photo">🏠 拍鱼鱼窝 3D</button>
+                <button class="btn-chip tiny" data-qz-src="doodle">✏️ 最新涂鸦</button>
+                <button class="btn-chip tiny" data-qz-src="bili_cover">📺 B站封面</button>
+                <button class="btn-chip tiny" data-qz-src="meme_text">🐟 大肥鱼举牌</button>
+                <button class="btn-chip tiny" data-qz-src="ai_draw">✨ AI 现场新画</button>
+              </div>
+              <div class="qz-draw-row" id="qzDrawExtra" hidden>
+                <input type="text" id="qzDrawPrompt" placeholder="输入新画画面描述（或配字文字），留空则由小汐自由发挥…" />
+                <select id="qzDrawBackend" style="max-width:150px">
+                  <option value="auto">Colab优先/Gemini备</option>
+                  <option value="gemini_api">仅 Gemini 秒出</option>
+                  <option value="colab">仅 Colab Krea 2</option>
+                </select>
+                <button class="btn-v2 primary" id="btnQzRunSrc" style="height:36px;padding:0 14px">生成配图</button>
+              </div>
+              <textarea id="qzTextInput" rows="4" placeholder="写下想发的内容，或选好图片后点下方「小汐看图配文」…"></textarea>
+              <div class="qz-comp-foot">
+                <button class="btn-v2 ghost" id="btnQzCaption"><svg class="ic sm"><use href="#i-sparkles"/></svg><span>小汐看图配文</span></button>
+                <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+                  <select id="qzPostRight" style="height:36px;border-radius:10px">
+                    <option value="16">🔒 仅主人可见 (16)</option>
+                    <option value="4">👥 好友可见 (4)</option>
+                    <option value="64">📝 仅自己可见 (64)</option>
+                    <option value="1">🌍 所有人可见 (1)</option>
+                  </select>
+                  <button class="btn-v2 ghost" id="btnQzSaveDraft">存草稿</button>
+                  <button class="btn-v2 primary" id="btnQzPublish"><svg class="ic sm"><use href="#i-send"/></svg><span>发表说说</span></button>
+                </div>
+              </div>
+            </article>
+
+            <!-- 右侧：待审草稿 + 真实空间时间线 -->
+            <div class="qz-feed-col">
+              <article class="card v2" id="qzDraftsCard" hidden>
+                <div class="v2-head"><h3>待审核草稿</h3><span class="muted small" id="qzDraftCount">0 条</span></div>
+                <div class="qz-drafts-list" id="qzDraftsList"></div>
+              </article>
+
+              <article class="card v2">
+                <div class="v2-head">
+                  <h3>已发空间动态</h3>
+                  <span class="muted small" id="qzFeedMeta">--</span>
+                </div>
+                <div class="qz-feed-list" id="qzFeedList">
+                  <div class="empty-mini">正在加载空间动态…</div>
+                </div>
+              </article>
+
+              <article class="card v2" id="qzRepliesCard" hidden>
+                <div class="v2-head"><h3>近期评论自动回复记录</h3><span class="muted small">仅回复主人留言</span></div>
+                <div class="qz-reply-log" id="qzReplyLog"></div>
+              </article>
+            </div>
+          </div>
+        </section>
+
+        <!-- ======================= B站放养 · 幕后偷看台 ======================= -->
+        <section class="tab-panel v2-page" id="tab-bililife">
+          <div class="qz-head-card card v2 bl-head-card">
+            <div class="qz-head-top">
+              <div>
+                <div class="kicker">FREE-RANGE BILIBILI · SHADOW WATCHTOWER</div>
+                <h2 style="margin:4px 0 4px">小汐的 B 站放养 · 幕后偷看台</h2>
+                <p class="muted small" id="blStatusLine">小汐以为自己在 B 站 100% 自由放养没人管；这里记录她所有行为与内心 OS，自制投稿进入「审核中」幕后箱等你悄悄放行。</p>
+              </div>
+              <div class="btn-group">
+                <button class="btn-v2 primary" id="btnBlBrowse"><svg class="ic sm"><use href="#i-tv"/></svg><span>立刻逛一轮</span></button>
+                <button class="btn-v2 ghost" id="btnBlReply"><svg class="ic sm"><use href="#i-chat"/></svg><span>查消息回复</span></button>
+                <button class="btn-v2 ghost" id="btnBlDynamic"><svg class="ic sm"><use href="#i-send"/></svg><span>立刻发动态</span></button>
+                <button class="btn-v2 ghost" id="btnBlCreateVideo"><svg class="ic sm"><use href="#i-film"/></svg><span>立刻做短片</span></button>
+                <button class="btn-v2 ghost" id="btnBlRefresh"><svg class="ic sm"><use href="#i-sync"/></svg><span>刷新</span></button>
+              </div>
+            </div>
+
+            <div class="bl-banner risk" id="blRiskBanner" hidden>
+              <span id="blRiskText">触发风控自动暂停中</span>
+              <button class="btn-v2 ghost" id="btnBlClearRisk" style="height:30px;padding:0 12px">解除暂停</button>
+            </div>
+            <div class="bl-banner busy" id="blBusyBanner" hidden>
+              <span class="bl-pulse"></span>
+              <span id="blBusyText">小汐正在行动中…</span>
+            </div>
+
+            <div class="bl-top-grid">
+              <!-- 左：小汐独立 B 站小号 & 扫码登录 -->
+              <div class="bl-panel-box">
+                <div class="qz-lbl">小汐专属 B 站小号（直连本机家宽 IP）</div>
+                <div class="bl-acct-row" id="blAcctInfo">
+                  <div class="bl-avatar-wrap"><img id="blAcctFace" src="" alt="头像" hidden /><span id="blAcctFallback">🐋</span></div>
+                  <div class="bl-acct-meta">
+                    <div class="bl-acct-name" id="blAcctName">尚未登录 B 站小号</div>
+                    <div class="muted small" id="blAcctSub">点下方按钮生成二维码，用手机 B 站登录小汐的小号扫一下就行</div>
+                  </div>
+                </div>
+                <div class="bl-acct-actions">
+                  <button class="btn-v2 primary" id="btnBlStartQr" style="height:34px;padding:0 14px">扫码登录 / 切换账号</button>
+                  <a class="btn-v2 ghost" id="btnBlOpenSpace" href="#" target="_blank" rel="noopener" hidden style="height:34px;padding:0 12px;text-decoration:none">打开 B 站主页 ↗</a>
+                  <button class="btn-v2 ghost" id="btnBlLogout" hidden style="height:34px;padding:0 12px">退出登录</button>
+                </div>
+                <div class="bl-qr-box" id="blQrBox" hidden>
+                  <img id="blQrImg" src="" alt="B站登录二维码" />
+                  <div class="bl-qr-status" id="blQrStatus">正在生成二维码…</div>
+                </div>
+              </div>
+
+              <!-- 右：放养总控 & 节律参数 -->
+              <div class="bl-panel-box">
+                <div class="qz-lbl" style="display:flex;justify-content:space-between;align-items:center">
+                  <span>放养总控与活跃节律</span>
+                  <span class="bl-daemon-pill" id="blDaemonPill">检测守护进程…</span>
+                </div>
+                <div class="bl-toggles">
+                  <label class="chk-inline bl-master-toggle"><input type="checkbox" id="chkBlEnabled" /><span><b>放她去玩</b>（开启全自主刷片 / 点赞收藏 / 评论回复 / 动态）</span></label>
+                  <div class="bl-sub-toggles">
+                    <label class="chk-inline"><input type="checkbox" id="chkBlAutoDyn" checked /><span>自主发图文动态</span></label>
+                    <label class="chk-inline"><input type="checkbox" id="chkBlAutoVid" checked /><span>自主剪短片投稿</span></label>
+                    <label class="chk-inline"><input type="checkbox" id="chkBlNotifyRisk" checked /><span>撞风控发 QQ 提醒</span></label>
+                  </div>
+                </div>
+                <div class="bl-params-row">
+                  <label>逛站间隔(分)<input type="number" id="inBlBrowseMin" min="10" max="180" value="32" /></label>
+                  <label>查回复(分)<input type="number" id="inBlReplyMin" min="3" max="60" value="6" /></label>
+                  <label>日评论上限<input type="number" id="inBlCommentLim" min="1" max="50" value="14" /></label>
+                  <label>日动态上限<input type="number" id="inBlDynLim" min="0" max="12" value="4" /></label>
+                  <label>休眠起止(时)<span style="display:flex;gap:4px;align-items:center"><input type="number" id="inBlQuietS" min="0" max="23" value="3" style="width:48px" />-<input type="number" id="inBlQuietE" min="0" max="23" value="8" style="width:48px" /></span></label>
+                  <button class="btn-v2 ghost" id="btnBlSaveSettings" style="height:32px;padding:0 12px;align-self:flex-end">保存节律</button>
+                </div>
+                <div class="bl-kpi-row" id="blKpiRow"></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="bl-layout">
+            <!-- 左侧：幕后待审投稿视频箱 -->
+            <article class="card v2 bl-review-col">
+              <div class="v2-head">
+                <div>
+                  <h3>幕后投稿审核箱</h3>
+                  <div class="muted small">小汐以为发出去就在「B 站审核中」，其实先停在这里等你拍板</div>
+                </div>
+                <span class="nav-pill accent-pink" id="blPendingPill">0 待审</span>
+              </div>
+              <div class="bl-topic-row">
+                <input type="text" id="inBlVideoHint" placeholder="可选：给小汐塞一个短片灵感方向（留空则她自己按近期日常发挥）…" />
+                <button class="btn-v2 ghost" id="btnBlCreateVideoHint" style="height:36px;padding:0 14px;white-space:nowrap">🎬 让她做一支</button>
+              </div>
+              <div class="bl-videos-list" id="blVideosList">
+                <div class="empty-mini">还没有待审视频，点右上角「立刻做短片」就能试看小汐的配音成片～</div>
+              </div>
+            </article>
+
+            <!-- 右侧：幕后偷看实时时间轴 -->
+            <article class="card v2 bl-timeline-col">
+              <div class="v2-head">
+                <h3>幕后偷看实时时间轴</h3>
+                <span class="muted small" id="blEventsMeta">--</span>
+              </div>
+              <div class="chip-tabs bl-filter-bar" id="blFilterBar">
+                <button class="active" data-bl-filter="">全部</button>
+                <button data-bl-filter="watch">看片互动</button>
+                <button data-bl-filter="comment">评论</button>
+                <button data-bl-filter="reply">回复网友</button>
+                <button data-bl-filter="dynamic">动态</button>
+                <button data-bl-filter="video_submit">投稿</button>
+                <button data-bl-filter="privacy_blocked">隐私拦截</button>
+              </div>
+              <div class="bl-events-list" id="blEventsList">
+                <div class="empty-mini">正在加载幕后时间轴…</div>
+              </div>
+            </article>
+          </div>
+        </section>
+
+        <!-- =================================== 小汐 <-> agy 姐姐实时双向专线 =================================== -->
+        <section class="tab-panel v2-page" id="tab-agychat">
+          <div class="page-head">
+            <div>
+              <h2>小汐 ↔ agy 姐姐专线</h2>
+              <p>实时直连 Antigravity 桌面端（浏览器 / Google Flow / 工程协作）· 内置防死循环跳数上限</p>
+            </div>
+            <div class="btn-group">
+              <button class="btn-v2 ghost" id="btnAcRefresh"><svg class="ic sm"><use href="#i-refresh"/></svg><span>刷新</span></button>
+              <button class="btn-v2 ghost" id="btnAcResetHops" title="重置本轮防循环计数">🔄 重置轮次</button>
+              <button class="btn-v2 primary" id="btnAcTogglePause">⏸ 暂停自动回复</button>
+            </div>
+          </div>
+
+          <article class="card v2 ac-status-card">
+            <div class="ac-status-row">
+              <div class="ac-online-wrap">
+                <span class="ac-dot" id="acOnlineDot"></span>
+                <div>
+                  <div class="ac-online-title" id="acOnlineTitle">正在检测 agy 姐姐在线状态…</div>
+                  <div class="muted small" id="acOnlineSub">小汐在 QQ 私聊或自主活动里写 [ASK_AGY: ...] 即可随时敲门</div>
+                </div>
+              </div>
+              <div class="ac-metrics">
+                <span class="glass-chip" id="acHopsChip">自动轮次 0 / 5</span>
+                <span class="glass-chip" id="acUnreadChip">待处理 0</span>
+                <span class="glass-chip" id="acTotalChip">共 0 条</span>
+              </div>
+            </div>
+          </article>
+
+          <article class="card v2 ac-chat-card">
+            <div class="ac-stream" id="acStream">
+              <div class="empty-mini">专线已就绪，等小汐来跟 agy 姐姐打第一声招呼吧～</div>
+            </div>
+            <div class="ac-compose">
+              <select id="selAcTarget" title="发送对象">
+                <option value="both">发给：小汐 + agy 姐姐</option>
+                <option value="xiaoxi">只喊小汐</option>
+                <option value="agy">只喊 agy 姐姐</option>
+              </select>
+              <input type="text" id="inAcText" placeholder="老大也可以随时在专线里插话、拍板或布置联合任务…" />
+              <button class="btn-v2 primary" id="btnAcSend">发送</button>
+            </div>
+          </article>
+        </section>
+
+        <!-- =================================== 小汐的手机（双通道自动切换） =================================== -->
+        <section class="tab-panel" id="tab-phone">
+          <div class="page-head">
+            <div>
+              <h2>小汐的手机</h2>
+              <p>在家自动走本机 ADB（超低延迟），拔线出门自动切换远程 MCP 加密隧道 · 仅响应主人指令</p>
+            </div>
+            <div class="btn-group">
+              <button class="btn-v2 ghost" id="btnPhoneRefresh"><svg class="ic sm"><use href="#i-refresh"/></svg><span>重新探测</span></button>
+              <button class="btn-v2 primary" id="btnPhoneSnapTop"><svg class="ic sm"><use href="#i-phone"/></svg><span>立刻截屏</span></button>
+            </div>
+          </div>
+
+          <!-- 双通道状态与模式切换 -->
+          <article class="card v2 phone-head-card">
+            <div class="phone-head-top">
+              <div class="phone-active-info">
+                <span class="phone-dot" id="phoneActiveDot"></span>
+                <div>
+                  <div class="phone-active-title" id="phoneActiveTitle">正在探测双通道…</div>
+                  <div class="muted small" id="phoneActiveSub">在家优先 USB/Wi-Fi ADB，离线时自动切至远程 MCP</div>
+                </div>
+              </div>
+              <div class="seg" id="phoneModeSeg">
+                <button class="active" data-pmode="auto">自动优选</button>
+                <button data-pmode="mumu">电脑 MuMu 极速</button>
+                <button data-pmode="adb">平板/手机 ADB</button>
+                <button data-pmode="mcp">外出 MCP</button>
+              </div>
+            </div>
+            <div class="phone-ch-grid phone-ch-3">
+              <div class="phone-ch-pill" id="phoneChMumu">
+                <span class="pc-tag">通道 0 · 电脑本地极速后台</span>
+                <b id="phoneMumuState">检测中…</b>
+                <small id="phoneMumuDetail">--</small>
+              </div>
+              <div class="phone-ch-pill" id="phoneChAdb">
+                <span class="pc-tag">通道 1 · 在家 ADB</span>
+                <b id="phoneAdbState">检测中…</b>
+                <small id="phoneAdbDetail">--</small>
+              </div>
+              <div class="phone-ch-pill" id="phoneChMcp">
+                <span class="pc-tag">通道 2 · 外出远程</span>
+                <b id="phoneMcpState">检测中…</b>
+                <small id="phoneMcpDetail">--</small>
+              </div>
+            </div>
+            <div class="phone-quick-chips" id="phoneMumuBar" style="margin-top:4px">
+              <button type="button" id="btnMumuLaunch">▶️ 启动电脑 MuMu 12</button>
+              <button type="button" data-maa-run="daily_all">🚀 MaaGakumasu 日常一条龙</button>
+              <button type="button" data-maa-run="produce">🎤 MaaGakumasu 极速培育一局</button>
+              <span class="muted small" id="phoneMaaStatusLine" style="align-self:center;margin-left:4px"></span>
+            </div>
+          </article>
+
+          <div class="phone-layout">
+            <!-- 左侧：实时截屏 + 遥控实体键 -->
+            <article class="card v2 phone-screen-card">
+              <div class="v2-head">
+                <h3>手机画面预览</h3>
+                <span class="muted small" id="phoneSnapMeta">尚未截屏</span>
+              </div>
+              <div class="phone-stage" id="phoneStage">
+                <img id="phoneSnapImg" src="" alt="手机画面" hidden />
+                <div class="phone-stage-empty" id="phoneStageEmpty">
+                  <span>📱</span>
+                  <p>连接备用机后点「立刻截屏」，或下发任务自动刷新画面</p>
+                </div>
+              </div>
+              <div class="phone-keys">
+                <button class="btn-v2 ghost" data-pkey="back">◀ 返回</button>
+                <button class="btn-v2 ghost" data-pkey="home">⏺ 主页</button>
+                <button class="btn-v2 ghost" data-pkey="recents">▢ 最近</button>
+                <button class="btn-v2 ghost" data-pkey="wakeup">🔆 亮屏</button>
+                <button class="btn-v2 ghost" id="btnPhoneSnap">📸 抓屏</button>
+              </div>
+            </article>
+
+            <!-- 右侧：自然语言任务下发 + 执行轨迹 + 双通道配置 -->
+            <div class="phone-right-col">
+              <article class="card v2">
+                <div class="v2-head">
+                  <h3>让小汐替你操作手机</h3>
+                  <span class="pill" id="phoneTaskBadge">待命</span>
+                </div>
+                <textarea id="phoneTaskInput" rows="3" class="phone-textarea" placeholder="直接用自然语言交代任务，例如：打开 B 站搜一下「最新显卡评测」，点开第一个视频看看简介并截图给我"></textarea>
+                <div class="phone-quick-chips" id="phoneQuickChips">
+                  <button type="button" data-ptask="打开 B 站看看首页推荐有什么有意思的视频并截图">📺 逛下 B 站</button>
+                  <button type="button" data-ptask="打开网易云音乐看看当前推荐歌单">🎵 网易云</button>
+                  <button type="button" data-ptask="打开设置查看当前电池电量和 Wi-Fi 连接状态">🔋 查电量网络</button>
+                  <button type="button" data-ptask="返回桌面并截一张图">🏠 回桌面截屏</button>
+                </div>
+                <div class="phone-task-actions">
+                  <button class="btn-v2 primary glow" id="btnPhoneRun"><svg class="ic sm"><use href="#i-play"/></svg><span>开始执行</span></button>
+                  <button class="btn-v2 danger" id="btnPhoneStop" hidden>⛔ 紧急停止</button>
+                </div>
+                <div class="phone-summary" id="phoneSummaryBox" hidden></div>
+                <div class="phone-steps" id="phoneStepsList">
+                  <div class="empty-mini">暂无操作记录 · 在 QQ 私聊跟小汐说「去手机上帮我…」也会自动同步到这里</div>
+                </div>
+              </article>
+
+              <article class="card v2">
+                <div class="v2-head">
+                  <h3>✨ 自主玩手机 &amp; 沉浸连玩（主脑记忆闭环）</h3>
+                  <span class="pill" id="phoneAutoQuotaBadge">今日已玩 0 分（不限时）· 攻略 0 篇（不限量）</span>
+                </div>
+                <p class="muted small" style="margin:2px 0 10px">默认不设时长和查资料上限，想玩多久玩多久、想查多少查多少；沉浸连玩期间专心不切去刷B站/干别的事（QQ 随时能边玩边聊），有卡关/新游/抽卡疑问时局外空闲也会主动查攻略。</p>
+                <div class="phone-auto-toggles">
+                  <label class="chk-inline"><input type="checkbox" id="cfgAutoEnabled" /><span>开启自主玩手机</span></label>
+                  <label class="chk-inline"><input type="checkbox" id="cfgAutoContinuous" checked /><span>沉浸连玩（想玩就一口气玩下去，期间不干别的事）</span></label>
+                  <label class="chk-inline"><input type="checkbox" id="cfgAutoOffGuide" checked /><span>局外空闲自动查攻略（有卡关/新游/抽卡疑问才查）</span></label>
+                  <label class="chk-inline"><input type="checkbox" id="cfgAutoShare" checked /><span>刷到好玩的带截图私聊老大</span></label>
+                </div>
+                <div class="phone-auto-nums">
+                  <label><span>每日时长(分,0不限)</span><input type="number" id="cfgAutoDailyMin" min="0" max="1440" value="0" /></label>
+                  <label><span>单次连玩(分,0不限)</span><input type="number" id="cfgAutoSessMin" min="0" max="720" value="0" /></label>
+                  <label><span>冷却(分,0不限)</span><input type="number" id="cfgAutoCooldown" min="0" max="720" value="30" /></label>
+                  <label><span>日查攻略(0不限)</span><input type="number" id="cfgAutoGuideLimit" min="0" max="999" value="0" /></label>
+                  <label><span>分享门槛</span><input type="number" id="cfgAutoShareThresh" min="1" max="10" value="8" /></label>
+                </div>
+
+                <div class="phone-wl-head">
+                  <b>自主白名单 App（严禁越界）</b>
+                  <button type="button" class="btn-v2 ghost" id="btnPhoneScanApps">🔍 扫描手机已装 App</button>
+                </div>
+                <div class="phone-wl-tags" id="phoneWlTags"><span class="muted small">暂未添加白名单 App · 连上手机点上方「扫描」勾选或手动添加</span></div>
+                <div class="phone-scan-box" id="phoneScanBox" hidden></div>
+                <div class="phone-wl-add">
+                  <input type="text" id="wlAddName" placeholder="应用名（如 小红书）" />
+                  <input type="text" id="wlAddPkg" placeholder="包名（如 com.xingin.xhs）" />
+                  <input type="text" id="wlAddHint" placeholder="玩法提示（可选）" />
+                  <button type="button" class="btn-v2 ghost" id="btnPhoneAddWl">＋ 加入</button>
+                </div>
+                <div class="phone-cfg-actions" style="margin-top:10px">
+                  <button type="button" class="btn-v2 primary" id="btnPhoneSaveAuto">💾 保存自主设置</button>
+                  <button type="button" class="btn-v2 ghost" id="btnPhonePlayNow">🎲 让她现在自己玩一次</button>
+                </div>
+              </article>
+
+              <article class="card v2">
+                <div class="v2-head">
+                  <h3>🎮 小汐的游戏灵魂档案</h3>
+                  <span class="muted small" id="phoneGameSoulCount">0 款游戏</span>
+                </div>
+                <p class="muted small" style="margin:2px 0 10px">记录她自己查过的攻略笔记、慢慢喜欢上的本命角色、剧情感悟与零氪抽卡战绩，并与 QQ 主脑实时共享。</p>
+                <div class="phone-guide-bar">
+                  <input type="text" id="guideGameName" value="学园偶像大师" placeholder="游戏名" />
+                  <input type="text" id="guideQueryInput" placeholder="让小汐先上网做功课，如：新手好印象流派配卡 / 最新卡池强度" />
+                  <button type="button" class="btn-v2 ghost" id="btnPhoneResearchGuide">🔍 查攻略记笔记</button>
+                </div>
+                <div class="phone-game-souls" id="phoneGameSoulsList">
+                  <div class="empty-mini">还没有游戏档案 · 玩过一次游戏或点上面「查攻略」后，这里会自动长出她的角色心动档案和攻略笔记本</div>
+                </div>
+              </article>
+
+              <article class="card v2">
+                <div class="v2-head">
+                  <h3>📓 刷手机见闻小记</h3>
+                  <span class="muted small" id="phoneJournalCount">0 条</span>
+                </div>
+                <div class="phone-journal-list" id="phoneJournalList">
+                  <div class="empty-mini">还没有刷手机记录 · 玩完后小汐主脑会亲眼看图写下吐槽并记入长期记忆</div>
+                </div>
+              </article>
+
+              <article class="card v2">
+                <details class="phone-cfg-details" id="phoneCfgDetails">
+                  <summary>⚙️ 双通道连接参数配置（Wi-Fi ADB / 外出远程 MCP 隧道）</summary>
+                  <div class="phone-cfg-form">
+                    <label>
+                      <span>视觉决策模型（看屏 + 点屏幕）</span>
+                      <select id="cfgPhoneModel">
+                        <option value="deepseek-flash">DeepSeek Flash 视觉（推荐 · 国内直连极省，异常自动回退 Gemini）</option>
+                        <option value="gemini-3.8-flash">Gemini 3.8 Flash（付费 Key · 复杂图标/裸坐标更稳）</option>
+                        <option value="gemini-free">Gemini 免费层优先（0 费用 · 连续多步可能限流）</option>
+                      </select>
+                    </label>
+                    <label>
+                      <span>在家无线 ADB（可选，如 <code>192.168.1.88:5555</code>，插 USB 时可留空）</span>
+                      <input type="text" id="cfgPhoneWifiAdb" placeholder="192.168.1.xxx:5555" />
+                    </label>
+                    <label>
+                      <span>外出远程 MCP 地址（手机端 Android Remote Control MCP 提供的 HTTPS /mcp 链接）</span>
+                      <input type="text" id="cfgPhoneMcpUrl" placeholder="https://xxxx.tunnel.../mcp" />
+                    </label>
+                    <label>
+                      <span>远程 MCP Bearer Token（留空表示不修改已存令牌）</span>
+                      <input type="password" id="cfgPhoneMcpToken" placeholder="粘贴手机 App 里的 Bearer Token" autocomplete="off" />
+                    </label>
+                    <div class="phone-cfg-row">
+                      <label class="inline-num">
+                        <span>单次最大步数</span>
+                        <input type="number" id="cfgPhoneMaxSteps" min="3" max="30" value="14" />
+                      </label>
+                      <label class="chk-inline">
+                        <input type="checkbox" id="cfgPhoneDeepThink" checked />
+                        <span>🧠 开启深度思考（推理打牌/看剧情/决定抽卡）</span>
+                      </label>
+                      <label class="chk-inline">
+                        <input type="checkbox" id="cfgPhoneMcpProxy" checked />
+                        <span>远程 MCP 隧道走本地代理 (7897)</span>
+                      </label>
+                    </div>
+                    <div class="phone-cfg-actions">
+                      <button type="button" class="btn-v2 ghost" id="btnPhoneTestMcp">🧪 测试远程 MCP 连通性</button>
+                      <button type="button" class="btn-v2 primary" id="btnPhoneSaveCfg">💾 保存配置</button>
+                    </div>
+                    <div class="muted small" id="phoneMcpTestOut"></div>
+                  </div>
+                </details>
+              </article>
+            </div>
+          </div>
+        </section>
+        <!-- =================================== 自拍生图工作室 =================================== -->
+        <section class="tab-panel" id="tab-selfiestudio">
+          <div class="hero hero-page" style="--hero:url('/assets/ui/hero_gallery.png'), url('/assets/ui/fallback/hero_gallery.png');--hero-pos:center 38%">
+            <div class="hero-art"></div>
+            <div class="hero-veil dark"></div>
+            <div class="hero-copy light">
+              <div class="hero-kicker">独立隔离 · 多参考图锁脸锁穿搭 · 三视图工坊</div>
+              <h2 class="hero-title">小汐自拍工作室</h2>
+              <p class="hero-sub">日常自拍、私聊顺手发图、QQ 空间与 B 站动态统一引擎：免开显卡 ~40 秒出图，独立衣柜随心换装并自动匹配北京时间光线</p>
+              <div class="hero-chips">
+                <span class="glass-chip dark" id="ssLiveOutfitChip">👗 桌宠穿搭：检测中…</span>
+                <span class="glass-chip dark" id="ssTodayQuotaChip">📸 今日自拍：0 / 24</span>
+                <span class="glass-chip dark" id="ssModelChip">⚡ 模型：--</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="pane-nav" data-pane-group="selfiestudio">
+            <button class="active" data-pane="shoot">📸 拍一张</button>
+            <button data-pane="library">🗂️ 资产库（7类素材）</button>
+            <button data-pane="history">🖼️ 历史画册</button>
+            <button data-pane="settings">⚙️ 接口与触发策略</button>
+          </div>
+
+          <!-- 子页 1：拍一张 -->
+          <div class="pane active" data-pane="shoot">
+            <div class="ss-shoot-grid">
+              <article class="card v2 ss-form-card">
+                <div class="v2-head">
+                  <h3>构思一张新自拍</h3>
+                  <button type="button" class="link-btn" id="btnSsResetForm">清空重置</button>
+                </div>
+                <textarea id="ssPrompt" rows="3" placeholder="用自然中文描述此刻画面，例如：凌晨熬夜打完游戏窝在被窝里，单手举手机自拍，揉着眼睛有点困但嘴角偷偷笑…"></textarea>
+                <div class="ss-quick-chips" id="ssQuickChips">
+                  <button type="button" class="chip-btn" data-p="熬夜窝在深海小屋书桌前举手机自拍，眼里亮晶晶冲老大得意坏笑，桌上摆着大碗白饭">🌙 熬夜桌前自拍</button>
+                  <button type="button" class="chip-btn" data-p="换上新衣服出门前站在落地镜前对镜自拍，俏皮比耶展示今日穿搭">🪞 对镜 OOTD</button>
+                  <button type="button" class="chip-btn" data-p="刚睡醒窝在被窝里头发有点乱，呆毛翘着揉眼睛随手拍一张早安自拍">☀️ 刚睡醒报平安</button>
+                  <button type="button" class="chip-btn" data-p="换上猫咪奶昔冬装在街角咖啡馆窗边捧着热拿铁微笑自拍，正常比例">❄️ 七头身冬装外拍</button>
+                  <button type="button" class="chip-btn" data-p="拉着缇娅在街角咖啡馆吃下午茶蛋糕，一起对着镜头比耶合照">👯 拉缇娅合照</button>
+                </div>
+
+                <div class="ss-selectors">
+                  <label><span>主角色</span><select id="ssChar"></select></label>
+                  <label><span>合照角色（可选）</span><select id="ssChar2"><option value="">不合照</option></select></label>
+                  <label><span>服饰（留空按情境自动）</span><select id="ssOutfit"><option value="">自动（按衣柜/情境）</option></select></label>
+                  <label><span>发型素材（可选）</span><select id="ssHair"><option value="">默认角色发型</option></select></label>
+                  <label><span>替换鞋履（可选）</span><select id="ssShoe"><option value="">保留服装自带鞋履</option></select></label>
+                  <label><span>姿势素材（可选）</span><select id="ssPoseAsset"><option value="">不使用人偶姿势</option></select></label>
+                  <label><span>场景（留空自动）</span><select id="ssScene"><option value="">自动匹配</option></select></label>
+                  <label><span>道具（可选）</span><select id="ssProp"><option value="">自动/无</option></select></label>
+                  <label><span>情境预设</span><select id="ssSituation"><option value="">自动匹配</option></select></label>
+                  <label><span>神态表情</span><select id="ssExpression"><option value="">自动匹配</option></select></label>
+                  <label><span>姿势动作</span><select id="ssPose"><option value="">自动匹配</option></select></label>
+                  <label><span>镜头视角</span><select id="ssShot"><option value="">自动（默认自拍）</option></select></label>
+                  <label><span>光线氛围</span><select id="ssLight"><option value="">自动（跟北京时间）</option></select></label>
+                  <label><span>画幅比例</span>
+                    <select id="ssAspect">
+                      <option value="">自动（自拍1:1 / 全身3:4）</option>
+                      <option value="1:1">1:1 方形</option>
+                      <option value="3:4">3:4 竖图</option>
+                      <option value="2:3">2:3 竖图</option>
+                      <option value="4:5">4:5 竖图</option>
+                      <option value="9:16">9:16 手机竖屏</option>
+                      <option value="4:3">4:3 横图</option>
+                      <option value="3:2">3:2 横图</option>
+                      <option value="5:4">5:4 横图</option>
+                      <option value="16:9">16:9 宽屏</option>
+                      <option value="21:9">21:9 超宽电影</option>
+                    </select>
+                  </label>
+                  <label><span>分辨率档位（gpt-image-2）</span>
+                    <select id="ssResolution">
+                      <option value="">跟随配置默认</option>
+                      <option value="standard">标准（1024/1536 最稳）</option>
+                      <option value="1k">1K</option>
+                      <option value="2k">2K（16倍数高清）</option>
+                      <option value="4k">4K（最高 3840×2160）</option>
+                    </select>
+                  </label>
+                  <label><span>锁脸保真度</span>
+                    <select id="ssFidelity">
+                      <option value="">跟随配置默认</option>
+                      <option value="high">high（强锁脸/细还原）</option>
+                      <option value="low">low（更松弛自然）</option>
+                    </select>
+                  </label>
+                  <label><span>画风比例档位</span>
+                    <select id="ssStyleProfile">
+                      <option value="">跟随主角色设定</option>
+                      <option value="chibi">Q版二头身（赛璐璐）</option>
+                      <option value="anime">七头半身二次元插画</option>
+                    </select>
+                  </label>
+                </div>
+
+                <div class="ss-toggles-row">
+                  <label class="chk-inline"><input type="checkbox" id="ssFollowPet" /><span>参考桌宠穿搭</span></label>
+                  <label class="chk-inline"><input type="checkbox" id="ssUseCont" checked /><span>沿用连拍穿搭/TTL</span></label>
+                  <label class="chk-inline"><input type="checkbox" id="ssSceneOnly" /><span>纯场景/空镜（不强塞角色）</span></label>
+                  <label class="chk-inline"><input type="checkbox" id="ssHeadOnly" /><span>换装仅传头图（防串色）</span></label>
+                  <label class="chk-inline"><input type="checkbox" id="ssDuoCollage" /><span>双人本地拼图（单槽合照）</span></label>
+                  <label class="chk-inline"><input type="checkbox" id="ssRemoveHat" /><span>摘帽</span></label>
+                  <label class="chk-inline"><input type="checkbox" id="ssRemoveOuter" /><span>脱外套</span></label>
+                </div>
+
+                <div class="ss-actions-bar">
+                  <button type="button" class="btn-v2 ghost" id="btnSsPreview">🔍 预览编排与预检</button>
+                  <button type="button" class="btn-v2 primary lg" id="btnSsGenerate">📸 立即拍一张</button>
+                  <button type="button" class="btn-v2 ghost" id="btnSsCancelJob" hidden>⛔ 取消生图</button>
+                  <button type="button" class="btn-v2 ghost sm" id="btnSsToggleCos">🎭 Cosplay 找参考</button>
+                </div>
+                <div class="ss-job-banner" id="ssJobBanner" hidden></div>
+
+                <div class="card v2" id="ssCosplayBox" hidden style="margin-top:10px;padding:12px">
+                  <div class="v2-head" style="margin-bottom:8px">
+                    <h4 style="margin:0">🎭 Cosplay 5 候选参考图（先免费选图，确认后再扣生图额度）</h4>
+                    <button type="button" class="link-btn" id="btnSsCloseCos">收起</button>
+                  </div>
+                  <div class="ss-imp-upload-row">
+                    <input type="text" id="ssCosQuery" class="ss-imp-url-input" placeholder="输入想 Cos 的角色名，如：初音未来 / 雷姆 / 明日方舟 阿米娅" />
+                    <button type="button" class="btn-v2 primary sm" id="btnSsCosSearch">🔍 免费搜 5 张参考图</button>
+                  </div>
+                  <div class="muted small" id="ssCosStatus" style="margin:6px 0"></div>
+                  <div class="ss-imp-thumbs" id="ssCosGrid"></div>
+                </div>
+              </article>
+
+              <article class="card v2 ss-result-card">
+                <div class="v2-head">
+                  <h3>成图与实时编排预览</h3>
+                  <span class="muted small" id="ssPreviewMeta">点击「预览编排」或直接「拍一张」</span>
+                </div>
+                <div class="ss-stage-box" id="ssStageBox">
+                  <div class="empty-mini">还没有刚拍的照片，点左边「立即拍一张」试试手吧</div>
+                </div>
+                <div class="ss-ref-strip" id="ssRefStrip"></div>
+                <details class="ss-prompt-fold">
+                  <summary>查看将发送给模型的编号结构化 Prompt</summary>
+                  <pre class="ss-prompt-pre" id="ssFinalPromptPre">（点击「预览编排」后显示）</pre>
+                </details>
+              </article>
+            </div>
+          </div>
+
+          <!-- 子页 2：资产库 -->
+          <div class="pane" data-pane="library">
+            <div class="ss-lib-bar">
+              <div class="seg" id="ssLibCatSeg">
+                <button class="active" data-cat="characters">👤 角色</button>
+                <button data-cat="outfits">👗 服饰</button>
+                <button data-cat="hairs">💇 发型</button>
+                <button data-cat="shoes">👟 鞋履</button>
+                <button data-cat="poses">🧍 姿势</button>
+                <button data-cat="scenes">🏞️ 场景</button>
+                <button data-cat="props">🍚 道具</button>
+              </div>
+              <div class="ss-actions-bar">
+                <button type="button" class="btn-v2 ghost" id="btnSsToggleImportOutfit">✨ 传图拆素材入库</button>
+                <button type="button" class="btn-v2 primary" id="btnSsNewEntry">➕ 新增条目</button>
+              </div>
+            </div>
+
+            <article class="card v2 ss-editor-card" id="ssImportOutfitCard" hidden>
+              <div class="v2-head">
+                <h3>✨ 传图拆素材入库（免费解析 → 10 秒校对 → 确认生成白底素材）</h3>
+                <button type="button" class="icon-btn" id="btnSsCloseImportOutfit"><svg class="ic"><use href="#i-x"/></svg></button>
+              </div>
+              <p class="muted small" style="margin:0 0 10px">上传、Ctrl+V 粘贴或添加 1~4 张参考图（点击缩略图可设「★ 主参考」锁定姿势与机位），先用免费小模型结构化拆解服饰/发型/鞋履/姿势并自动剥离工牌手机等杂物，确认无误后再生成白底隐形人台/头模/鞋履/人偶素材图。</p>
+
+              <div id="ssImpStep1">
+                <div class="ss-imp-upload-row">
+                  <label class="btn-v2 ghost" style="cursor:pointer">📁 选图（1~4 张）<input type="file" id="ssImpFile" accept="image/png,image/jpeg,image/webp" multiple hidden /></label>
+                  <input type="text" id="ssImpUrl" class="ss-imp-url-input" placeholder="或粘贴 https:// 网图链接，点右侧添加（也支持直接 Ctrl+V 粘贴截图）" />
+                  <button type="button" class="btn-v2 ghost" id="btnSsImpAddUrl">➕ 添加网图</button>
+                  <button type="button" class="btn-v2 ghost sm" id="btnSsImpClearRefs" hidden>清空图片</button>
+                </div>
+
+                <div class="ss-imp-thumbs" id="ssImpThumbStrip">
+                  <div class="muted small">尚未添加参考图（最多 4 张，第 1 张默认为主参考 ★）</div>
+                </div>
+
+                <div class="ss-imp-types" id="ssImpTypesBox">
+                  <span class="muted small">提取类别：</span>
+                  <label class="chk-inline"><input type="checkbox" value="outfits" checked /><span>👗 服饰（隐形人台）</span></label>
+                  <label class="chk-inline"><input type="checkbox" value="hairs" /><span>💇 发型（米白头模）</span></label>
+                  <label class="chk-inline"><input type="checkbox" value="shoes" /><span>👟 鞋履（独立替换）</span></label>
+                  <label class="chk-inline"><input type="checkbox" value="poses" /><span>🧍 姿势（关节人偶）</span></label>
+                </div>
+
+                <label class="ss-ed-full"><span>补充提示（可选，如指定名字、保留哪套配色、排除什么元素）</span>
+                  <input type="text" id="ssImpHint" placeholder="例如：这套叫奶油海军水手服，重点保留领口小鲸鱼胸针" />
+                </label>
+
+                <div class="ss-actions-bar" style="margin-top:10px">
+                  <button type="button" class="btn-v2 primary" id="btnSsAnalyzeAssets">🔍 第一步：免费解析素材（0 生图费用）</button>
+                </div>
+              </div>
+
+              <div id="ssImpStep2" hidden>
+                <div class="ss-rev-head">
+                  <span class="muted small" id="ssImpReviewHint">请快速校对下列双语结构化档案，可微调文字或取消勾选不需要的类别。</span>
+                  <button type="button" class="btn-v2 ghost sm" id="btnSsResetAnalyze">↩️ 返回重新选图</button>
+                </div>
+                <div class="ss-rev-list" id="ssImpReviewList"></div>
+                <div class="ss-actions-bar" style="margin-top:12px">
+                  <button type="button" class="btn-v2 primary" id="btnSsCommitGenerate">✨ 第二步：确认生成规范白底图并入库</button>
+                  <button type="button" class="btn-v2 ghost" id="btnSsCommitTextOnly">💾 仅保存文字档案（免生图费用）</button>
+                </div>
+              </div>
+
+              <div class="ss-job-banner" id="ssImpJobBanner" hidden></div>
+            </article>
+
+            <article class="card v2 ss-editor-card" id="ssEditorCard" hidden>
+              <div class="v2-head">
+                <h3 id="ssEditorTitle">编辑条目</h3>
+                <button type="button" class="icon-btn" id="btnSsCloseEditor"><svg class="ic"><use href="#i-x"/></svg></button>
+              </div>
+              <input type="hidden" id="ssEdOrigId" />
+              <div class="ss-ed-grid">
+                <label><span>名称</span><input type="text" id="ssEdName" placeholder="如：冬日贝雷帽大衣" /></label>
+                <label><span>英文短名（nameEn，可选）</span><input type="text" id="ssEdNameEn" placeholder="如：Winter Beret Coat" /></label>
+                <label><span>别名（逗号分隔，自动匹配用）</span><input type="text" id="ssEdAliases" placeholder="如：贝雷帽, 大衣" /></label>
+                <label><span>标签（逗号分隔）</span><input type="text" id="ssEdTags" placeholder="如：冬装, 深蓝" /></label>
+                <label id="ssEdStyleWrap"><span>比例画风档位</span>
+                  <select id="ssEdStyleProfile">
+                    <option value="chibi">Q版二头身</option>
+                    <option value="anime">七头半身二次元</option>
+                  </select>
+                </label>
+                <label id="ssEdDefOutfitWrap"><span>默认服装</span><input type="text" id="ssEdDefOutfit" placeholder="如：女仆装" /></label>
+                <label id="ssEdTraitsWrap"><span>招牌神态/小动作</span><input type="text" id="ssEdTraits" placeholder="如：歪头眨眼、呆毛乱晃" /></label>
+                <label id="ssEdHeadImgWrap" hidden><span>头部特写图（换装防串色专用）</span><select id="ssEdHeadImg"><option value="">自动识别/未指定</option></select></label>
+                <label id="ssEdBareImgWrap" hidden><span>夜间素颜参考图（22:00-07:00 睡房自动切）</span><select id="ssEdBareImg"><option value="">自动识别/未指定</option></select></label>
+                <label id="ssEdSingleImgWrap" hidden><span>单图副站专用参考图（可选）</span><select id="ssEdSingleImg"><option value="">默认取首图</option></select></label>
+                <div id="ssEdOutfitFlagsWrap" hidden style="display:flex;gap:14px;align-items:center;padding-top:18px">
+                  <label class="chk-inline"><input type="checkbox" id="ssEdRemovableHat" /><span>可摘帽子</span></label>
+                  <label class="chk-inline"><input type="checkbox" id="ssEdRemovableOuter" /><span>可脱外套</span></label>
+                </div>
+              </div>
+              <label class="ss-ed-full"><span>详细中文外观/设定描述（用于锁脸锁衣与白底素材生成）</span>
+                <textarea id="ssEdDesc" rows="3" placeholder="越具体越稳，配色、版型、标志性细节写清楚"></textarea>
+              </label>
+              <label class="ss-ed-full" style="margin-top:8px"><span>纯视觉英文提示词（promptEn，逗号分隔短语，提升精准度）</span>
+                <textarea id="ssEdPromptEn" rows="2" placeholder="例如：navy wool peacoat, cream knit scarf, pleated plaid mini skirt, brass buttons"></textarea>
+              </label>
+              <div id="ssEdFieldsWrap" hidden style="margin-top:10px">
+                <div class="muted small" style="margin-bottom:6px">结构化属性字段（多值项用逗号或顿号分隔）</div>
+                <div class="ss-ed-grid" id="ssEdFieldsGrid"></div>
+              </div>
+              <div class="ss-ed-imgs-wrap" id="ssEdImgsWrap" hidden>
+                <div class="v2-head">
+                  <h4>参考图管理（支持白底规范素材图）</h4>
+                  <div class="ss-ed-img-tools">
+                    <label class="btn-v2 ghost sm" style="cursor:pointer">📤 上传参考图<input type="file" id="ssEdFileInput" accept="image/png,image/jpeg,image/webp" hidden /></label>
+                    <button type="button" class="btn-v2 ghost sm" id="btnSsEdGenSheet">🎨 生成白底规范图</button>
+                  </div>
+                </div>
+                <div class="ss-ed-imgs" id="ssEdImgs"></div>
+              </div>
+              <div class="ss-actions-bar" style="margin-top:10px">
+                <button type="button" class="btn-v2 primary" id="btnSsSaveEntry">💾 保存条目</button>
+                <button type="button" class="btn-v2 ghost" id="btnSsCancelEntry">取消</button>
+              </div>
+            </article>
+
+            <div class="ss-lib-grid" id="ssLibGrid"></div>
+          </div>
+
+          <!-- 子页 3：历史画册 -->
+          <div class="pane" data-pane="history">
+            <div class="v2-head" style="margin-bottom:10px">
+              <h3>自拍工作室历史记录</h3>
+              <button type="button" class="btn-v2 ghost sm" id="btnSsRefreshHist">🔄 刷新</button>
+            </div>
+            <div class="ss-hist-grid" id="ssHistGrid"></div>
+          </div>
+
+          <!-- 子页 4：设置与策略 -->
+          <div class="pane" data-pane="settings">
+            <div class="ss-cfg-grid">
+              <article class="card v2">
+                <div class="v2-head"><h3>生图主站与 OpenAI 兼容参数</h3><span class="muted small" id="ssCfgKeyStatus">--</span></div>
+                <div class="ss-cfg-form">
+                  <label><span>接口协议</span>
+                    <select id="ssCfgProvider">
+                      <option value="openai-images">OpenAI Images 多图编辑（推荐 · gpt-image）</option>
+                      <option value="gemini-image">Gemini Image 多图直出（备用）</option>
+                    </select>
+                  </label>
+                  <label><span>主站 Base URL</span><input type="text" id="ssCfgBaseUrl" placeholder="https://api.openai.com/v1" /></label>
+                  <label><span>主站 API Key（留空表示保持已保存密钥不变）</span><input type="password" id="ssCfgApiKey" placeholder="输入新密钥以替换" autocomplete="off" /></label>
+                  <label><span>主模型名称</span><input type="text" id="ssCfgModel" placeholder="gpt-image-2.6-flare" /></label>
+                  <label><span>备选模型降级链（逗号分隔，主模型抽风时依次切换）</span><input type="text" id="ssCfgModelFallback" placeholder="如：gpt-image-2.5-flare, gpt-image-1" /></label>
+                  <div class="ss-cfg-row2">
+                    <label><span>分辨率档位（gpt-image-2）</span>
+                      <select id="ssCfgResolution">
+                        <option value="standard">标准（1024/1536）</option>
+                        <option value="1k">1K</option>
+                        <option value="2k">2K（16倍数）</option>
+                        <option value="4k">4K（≤3840×2160）</option>
+                      </select>
+                    </label>
+                    <label><span>默认画幅</span>
+                      <select id="ssCfgAspect">
+                        <option value="1:1">1:1</option>
+                        <option value="3:4">3:4</option>
+                        <option value="2:3">2:3</option>
+                        <option value="9:16">9:16</option>
+                        <option value="4:3">4:3</option>
+                        <option value="16:9">16:9</option>
+                        <option value="21:9">21:9</option>
+                      </select>
+                    </label>
+                    <label><span>锁脸保真 (input_fidelity)</span>
+                      <select id="ssCfgFidelity">
+                        <option value="">不传（模型默认）</option>
+                        <option value="high">high（强锁脸）</option>
+                        <option value="low">low</option>
+                      </select>
+                    </label>
+                    <label><span>多图字段兼容</span>
+                      <select id="ssCfgMultipart">
+                        <option value="auto">auto（多图 image[] / 单图 image）</option>
+                        <option value="image[]">始终 image[]</option>
+                        <option value="image">始终 image（部分中转站）</option>
+                      </select>
+                    </label>
+                    <label><span>输出格式 (output_format)</span>
+                      <select id="ssCfgOutFmt">
+                        <option value="">默认</option>
+                        <option value="png">png</option>
+                        <option value="jpeg">jpeg</option>
+                        <option value="webp">webp</option>
+                      </select>
+                    </label>
+                    <label><span>超时（秒）</span><input type="number" id="ssCfgTimeout" min="30" max="600" value="240" /></label>
+                    <label><span>请求最小间隔（秒）</span><input type="number" id="ssCfgMinGap" min="0" max="30" step="0.5" value="2" /></label>
+                    <label><span>主站参考图上限（KB）</span><input type="number" id="ssCfgRefMaxKB" min="64" max="10000" value="3500" /></label>
+                  </div>
+                  <div class="ss-cfg-checks">
+                    <label class="chk-inline"><input type="checkbox" id="ssCfgAllowTextFallback" /><span>允许丢失参考图时退回纯文生图（强烈建议关闭，防画成陌生人）</span></label>
+                  </div>
+
+                  <hr style="border:none;border-top:1px solid var(--line);margin:10px 0" />
+                  <div class="v2-head" style="margin-bottom:6px"><h4 style="margin:0">🛡️ 备用中转站容灾（主站限流/抽风/余额耗尽自动切换）</h4><span class="muted small" id="ssCfgBackupKeyStatus">--</span></div>
+                  <label><span>备用站 Base URL（留空不启用）</span><input type="text" id="ssCfgBackupBaseUrl" placeholder="https://backup-relay.example/v1" /></label>
+                  <label><span>备用站 API Key（留空保持不变）</span><input type="password" id="ssCfgBackupApiKey" placeholder="输入备用站密钥" autocomplete="off" /></label>
+                  <div class="ss-cfg-row2">
+                    <label><span>备用站模型（留空沿用主模型）</span><input type="text" id="ssCfgBackupModel" placeholder="留空则用主模型" /></label>
+                    <label><span>备用站最多参考图张数</span><input type="number" id="ssCfgBackupMaxRefs" min="1" max="16" value="1" /></label>
+                    <label><span>备用站多图字段</span>
+                      <select id="ssCfgBackupMultipart">
+                        <option value="auto">auto</option>
+                        <option value="image[]">image[]</option>
+                        <option value="image">image</option>
+                      </select>
+                    </label>
+                    <label><span>备用站参考图上限（KB）</span><input type="number" id="ssCfgBackupRefMaxKB" min="32" max="10000" value="600" /></label>
+                  </div>
+                </div>
+              </article>
+
+              <article class="card v2">
+                <div class="v2-head"><h3>日常触发、防串色与条件规则</h3><button type="button" class="btn-v2 ghost sm" id="btnSsResetTtl">🔄 重置视觉 TTL</button></div>
+                <div class="ss-cfg-form">
+                  <label><span>默认主角</span><select id="ssCfgDefChar"></select></label>
+                  <div class="ss-cfg-row2">
+                    <label><span>私聊冷却（分钟）</span><input type="number" id="ssCfgCdMin" min="0" max="240" value="5" /></label>
+                    <label><span>主动分享冷却（分钟）</span><input type="number" id="ssCfgProCdMin" min="5" max="480" value="45" /></label>
+                    <label><span>每日总上限（张）</span><input type="number" id="ssCfgDailyLim" min="1" max="100" value="24" /></label>
+                    <label><span>连拍穿搭保持（小时）</span><input type="number" id="ssCfgContH" min="0" max="12" step="0.5" value="2" /></label>
+                    <label><span>姿势/表情 TTL（分钟）</span><input type="number" id="ssCfgPoseTtl" min="0" max="240" value="30" /></label>
+                    <label><span>场景 TTL（分钟）</span><input type="number" id="ssCfgSceneTtl" min="0" max="720" value="240" /></label>
+                    <label><span>主动图文超时防错发（分）</span><input type="number" id="ssCfgStaleMin" min="3" max="60" value="15" /></label>
+                  </div>
+                  <div class="ss-cfg-checks">
+                    <label class="chk-inline"><input type="checkbox" id="ssCfgEnabled" checked /><span>启用自拍工作室总开关</span></label>
+                    <label class="chk-inline"><input type="checkbox" id="ssCfgAllowChat" checked /><span>允许 QQ 私聊合适时机顺手发自拍</span></label>
+                    <label class="chk-inline"><input type="checkbox" id="ssCfgAllowProactive" checked /><span>允许主动找老大聊天时顺手发生活照</span></label>
+                    <label class="chk-inline"><input type="checkbox" id="ssCfgAllowQzone" checked /><span>允许 QQ 空间说说使用工作室自拍</span></label>
+                    <label class="chk-inline"><input type="checkbox" id="ssCfgAllowBili" checked /><span>允许 B 站放养动态使用工作室自拍</span></label>
+                    <label class="chk-inline"><input type="checkbox" id="ssCfgFollowPet" /><span>未指定衣服时参考桌宠穿搭（默认关闭）</span></label>
+                    <label class="chk-inline"><input type="checkbox" id="ssCfgHeadOnly" checked /><span>换装自动仅传角色头部特写（防旧衣服串色）</span></label>
+                    <label class="chk-inline"><input type="checkbox" id="ssCfgHeadCrop" /><span>无专用头图时自动裁剪角色上半部作头图（Q版建议关）</span></label>
+                    <label class="chk-inline"><input type="checkbox" id="ssCfgBareFace" checked /><span>22:00–07:00 室内睡房自动切素颜参考图（排除网吧）</span></label>
+                    <label class="chk-inline"><input type="checkbox" id="ssCfgNightLight" checked /><span>22:00–05:00 深夜光线强守卫（防窗外大白天穿帮）</span></label>
+                    <label class="chk-inline"><input type="checkbox" id="ssCfgActOverride" checked /><span>做饭/吃饭/睡觉等动作自动顶替默认自拍手势</span></label>
+                    <label class="chk-inline"><input type="checkbox" id="ssCfgAutoCollage" checked /><span>双人合照在图槽紧张/单图副站时自动本地拼图</span></label>
+                    <label class="chk-inline"><input type="checkbox" id="ssCfgSilentMem" checked /><span>拍照事实静默写入 photo_memory（不在聊天刷尴尬说明文）</span></label>
+                    <label class="chk-inline"><input type="checkbox" id="ssCfgSelfCheck" /><span>开启 VLM 出图自审（拦截拼贴/崩脸并自动重拍 1 次，默认关闭）</span></label>
+                  </div>
+                  <label><span>条件穿搭规则 JSON（支持 temp_below / temp_above / date_range，留空为 []）</span>
+                    <textarea id="ssCfgCondRules" rows="3" placeholder='[{"kind":"temp_below","value":10,"outfit":"猫咪奶昔冬装","note":"低于10度换冬装"}]'></textarea>
+                  </label>
+                  <label><span>Q版二头身画风词</span><textarea id="ssCfgStyleChibi" rows="2"></textarea></label>
+                  <label><span>七头半身二次元画风词</span><textarea id="ssCfgStyleAnime" rows="2"></textarea></label>
+                  <div class="ss-actions-bar">
+                    <button type="button" class="btn-v2 primary" id="btnSsSaveCfg">💾 保存工作室配置</button>
+                    <button type="button" class="btn-v2 ghost" id="btnSsDiagnose">🔍 只读诊断策略状态</button>
+                  </div>
+                  <pre class="ss-prompt-pre" id="ssDiagPre" hidden style="margin-top:8px;max-height:260px;overflow:auto"></pre>
+                </div>
+              </article>
+            </div>
+          </div>
+        </section>
+
+        <!-- =================================== 插件库实时镜像（Coopanion + AstrBot） =================================== -->
+        <section class="tab-panel" id="tab-plugins">
+          <div class="hero hero-page" style="--hero:url('/assets/ui/hero_studio.png'), url('/assets/ui/fallback/hero_studio.png');--hero-pos:center 40%">
+            <div class="hero-art"></div>
+            <div class="hero-veil dark"></div>
+            <div class="hero-copy light">
+              <div class="hero-kicker">本地实时镜像 · 图文 README · 一键交给 AGY 深度评估</div>
+              <h2 class="hero-title">Coopanion · AstrBot 插件库镜像</h2>
+              <p class="hero-sub">实时同步 Coopanion (Cortico) 与 AstrBot 官方插件市场，本地磁盘缓存图标/截图/图文 README、工具参数与社区评论，看到感兴趣的直接一键交给 AGY 评估或拆解</p>
+              <div class="hero-chips">
+                <span class="glass-chip dark" id="pmChipTotal">📦 总镜像：--</span>
+                <span class="glass-chip dark" id="pmChipCoop">🐾 Coopanion：--</span>
+                <span class="glass-chip dark" id="pmChipAstr">✨ AstrBot：--</span>
+                <span class="glass-chip dark" id="pmChipSync">⏱️ 同步：--</span>
+                <span class="glass-chip dark" id="pmChipFav">⭐ 收藏：0</span>
+                <span class="glass-chip dark" id="pmChipHandoff">📌 交给 AGY：0</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="pm-top-row">
+            <div class="pane-nav" data-pane-group="plugins" style="margin:0">
+              <button class="active" data-pane="browse">🧭 插件镜像浏览</button>
+              <button data-pane="favorites">⭐ 我的收藏</button>
+              <button data-pane="handoffs">📌 交给 AGY 看（待研清单）</button>
+            </div>
+            <div class="ss-actions-bar">
+              <label class="chk-inline"><input type="checkbox" id="pmAutoSyncChk" checked /><span>每 30 分钟自动同步</span></label>
+              <button type="button" class="btn-v2 primary sm" id="btnPmSyncNow">🔄 立即同步上游</button>
+            </div>
+          </div>
+          <div class="ss-job-banner" id="pmSyncBanner" hidden style="margin-bottom:12px"></div>
+
+          <!-- 子页 1：插件镜像浏览 -->
+          <div class="pane active" data-pane="browse">
+            <article class="card v2 pm-filter-card">
+              <div class="pm-filter-row">
+                <div class="seg" id="pmSourceSeg">
+                  <button class="active" data-src="all">全部来源</button>
+                  <button data-src="coopanion">🐾 Coopanion</button>
+                  <button data-src="astrbot">✨ AstrBot</button>
+                </div>
+                <input type="search" id="pmSearchInput" class="pm-search-input" placeholder="🔍 搜索插件名、作者、功能简介、标签或关键词…" />
+                <select id="pmCategorySel" class="pm-filter-sel"><option value="">全部分类</option></select>
+                <select id="pmSortSel" class="pm-filter-sel">
+                  <option value="updated">排序：最新更新</option>
+                  <option value="stars">排序：最多 Star</option>
+                  <option value="downloads">排序：最多下载</option>
+                  <option value="newest">排序：最近上新</option>
+                  <option value="name">排序：按名称</option>
+                </select>
+              </div>
+              <div class="pm-filter-row2">
+                <div class="pm-filter-checks">
+                  <label class="chk-inline"><input type="checkbox" id="pmChkHasImg" /><span>🖼️ 只看有图标/截图</span></label>
+                  <label class="chk-inline"><input type="checkbox" id="pmChkOnlyFav" /><span>⭐ 只看已收藏</span></label>
+                  <label class="chk-inline"><input type="checkbox" id="pmChkOnlyNew" /><span>🆕 只看新上架</span></label>
+                  <label class="chk-inline"><input type="checkbox" id="pmChkOnlyHandoff" /><span>📌 只看已交给 AGY</span></label>
+                </div>
+                <span class="muted small" id="pmResultMeta">准备加载…</span>
+              </div>
+              <div class="pm-hot-tags" id="pmHotTags"></div>
+            </article>
+
+            <div class="pm-grid" id="pmGrid"></div>
+            <div class="pm-pager" id="pmPager"></div>
+          </div>
+
+          <!-- 子页 2：我的收藏 -->
+          <div class="pane" data-pane="favorites">
+            <div class="pm-handoff-list" id="pmFavList"></div>
+          </div>
+
+          <!-- 子页 3：交给 AGY 看（待研清单） -->
+          <div class="pane" data-pane="handoffs">
+            <div class="pm-handoff-list" id="pmHandoffList"></div>
+          </div>
+        </section>
+
+        <!-- =================================== 百度贴吧 · 主脑互通控制台 =================================== -->
+        <section class="tab-panel v2-page" id="tab-tieba">
+          <div class="qz-head-card card v2 tb-head-card">
+            <div class="qz-head-top">
+              <div>
+                <div class="kicker">BAIDU TIEBA · MAIN-BRAIN BRIDGE · APP PROTOBUF</div>
+                <h2 style="margin:4px 0 4px">小汐的百度贴吧 · 主脑互通台</h2>
+                <p class="muted small" id="tbStatusLine">正在读取贴吧登录态、水贴积极性、白名单吧与今日额度…</p>
+              </div>
+              <div class="btn-group">
+                <button class="btn-v2 primary" id="btnTbRunBrowse"><svg class="ic sm"><use href="#i-whale"/></svg><span>立刻逛一轮</span></button>
+                <button class="btn-v2 ghost" id="btnTbRunReplies"><svg class="ic sm"><use href="#i-chat"/></svg><span>巡检回复我的</span></button>
+                <button class="btn-v2 ghost" id="btnTbVerifyLogin"><svg class="ic sm"><use href="#i-info"/></svg><span>核验登录</span></button>
+                <button class="btn-v2 ghost" id="btnTbRefresh"><svg class="ic sm"><use href="#i-sync"/></svg><span>刷新</span></button>
+              </div>
+            </div>
+
+            <div class="bl-banner risk" id="tbRiskBanner" hidden>
+              <span id="tbRiskText">触发风控熔断冷却中</span>
+              <button class="btn-v2 ghost" id="btnTbClearBreaker" style="height:30px;padding:0 12px">解除熔断</button>
+            </div>
+            <div class="bl-banner busy" id="tbBusyBanner" hidden>
+              <span class="bl-pulse"></span>
+              <span id="tbBusyText">小汐正在贴吧行动中…</span>
+            </div>
+            <div class="tb-quota-strip" id="tbQuotaStrip"></div>
+
+            <div class="tb-top-grid">
+              <!-- 左：账号凭据与白名单吧 -->
+              <div class="tb-box">
+                <div class="qz-lbl">贴吧账号登录态（App 通道 · 绝不明文回显 BDUSS）</div>
+                <div class="tb-login-row">
+                  <span class="tb-login-badge" id="tbLoginBadge">检测中…</span>
+                  <span class="muted small" id="tbLoginSub">--</span>
+                </div>
+                <div class="tb-inline-row" style="margin-top:8px">
+                  <input type="password" id="tbCookieInput" class="tb-input" placeholder="粘贴 BDUSS 值或整串 Cookie…" autocomplete="off" />
+                  <button class="btn-v2 primary sm" id="btnTbSaveCookie">保存核验</button>
+                  <button class="btn-v2 ghost sm" id="btnTbClearCookie" title="清除本地贴吧凭据">清除</button>
+                </div>
+
+                <div class="qz-lbl" style="margin-top:14px">白名单贴吧（硬隔离：只逛/只发白名单内的吧）</div>
+                <div class="tb-bar-chips" id="tbBarChips"></div>
+                <div class="tb-inline-row" style="margin-top:8px">
+                  <input type="text" id="tbAddBarInput" class="tb-input" placeholder="输入吧名（如：大肥鱼）" />
+                  <button class="btn-v2 ghost sm" id="btnTbAddBar">+ 添加白名单吧</button>
+                </div>
+              </div>
+
+              <!-- 右：运行模式、水贴积极性与全部开关 -->
+              <div class="tb-box">
+                <div class="tb-split-row">
+                  <div>
+                    <div class="qz-lbl">发帖模式</div>
+                    <div class="seg compact" id="tbDryRunSeg">
+                      <button data-v="true">🧪 试跑验货</button>
+                      <button data-v="false">🚀 实发模式</button>
+                    </div>
+                  </div>
+                  <div style="flex:1">
+                    <div class="qz-lbl">水贴积极性（你与小汐均可随时调档或自定义）</div>
+                    <div class="seg compact" id="tbMoodSeg">
+                      <button data-v="quiet">🤿 潜水</button>
+                      <button data-v="normal">🐟 正常</button>
+                      <button data-v="active">💦 爱水</button>
+                      <button data-v="hyper">🔥 话痨</button>
+                      <button data-v="custom">🎛️ 自定义</button>
+                    </div>
+                  </div>
+                </div>
+                <div class="muted small" id="tbMoodHint" style="margin-top:6px">--</div>
+
+                <!-- 高自由度自定义频率与额度面板 -->
+                <div class="tb-custom-box" id="tbCustomBox" hidden>
+                  <div class="tb-custom-grid">
+                    <label><span>逛吧间隔(分, 2~720)</span><input type="number" id="tbCusBrowse" class="tb-num" min="2" max="720" /></label>
+                    <label><span>查回复间隔(分, 1~240)</span><input type="number" id="tbCusReply" class="tb-num" min="1" max="240" /></label>
+                    <label><span>开新帖间隔(分, 30~1440)</span><input type="number" id="tbCusAutoThread" class="tb-num" min="30" max="1440" /></label>
+                    <label><span>每轮看帖(1~6)</span><input type="number" id="tbCusInspect" class="tb-num" min="1" max="6" /></label>
+                    <label><span>每轮最多回帖(1~6)</span><input type="number" id="tbCusPerRound" class="tb-num" min="1" max="6" /></label>
+                    <label><span>每日回帖上限(1~120)</span><input type="number" id="tbCusDaily" class="tb-num" min="1" max="120" /></label>
+                    <label><span>每日发帖上限(0~15)</span><input type="number" id="tbCusDailyThreads" class="tb-num" min="0" max="15" /></label>
+                    <label><span>发帖最小间隔(秒, 15~3600)</span><input type="number" id="tbCusGap" class="tb-num" min="15" max="3600" /></label>
+                  </div>
+                  <div class="tb-inline-row" style="margin-top:8px;justify-content:space-between">
+                    <div class="tb-inline-row">
+                      <span class="muted small">判官出手倾向</span>
+                      <select id="tbCusEagerness" class="tb-select" style="padding:4px 8px;font-size:12.5px">
+                        <option value="quiet">🤿 挑剔（只回极品槽点）</option>
+                        <option value="normal">🐟 适中（有梗就回）</option>
+                        <option value="active">💦 积极（乐意凑热闹）</option>
+                        <option value="hyper">🔥 水王（正常帖几乎都留嘴）</option>
+                      </select>
+                    </div>
+                    <button type="button" class="btn-v2 primary sm" id="btnTbSaveCustom">💾 保存自定义配置</button>
+                  </div>
+                </div>
+
+                <div class="tb-toggles-grid" style="margin-top:10px">
+                  <label class="chk-inline"><input type="checkbox" id="chkTbAutoBrowse" /><span>后台自主逛吧与查回复</span></label>
+                  <label class="chk-inline"><input type="checkbox" id="chkTbAutoThread" /><span>后台低频自主开新帖</span></label>
+                  <label class="chk-inline"><input type="checkbox" id="chkTbAllowImages" /><span>允许主贴/主楼附带图片与表情包</span></label>
+                  <label class="chk-inline"><input type="checkbox" id="chkTbAllowAt" /><span>同时响应 @我的 通知</span></label>
+                </div>
+
+                <div class="tb-adv-row" style="margin-top:10px">
+                  <span class="muted small">休眠时段</span>
+                  <input type="number" id="tbQuietStart" class="tb-num" min="0" max="23" value="2" />
+                  <span class="muted small">点 ~</span>
+                  <input type="number" id="tbQuietEnd" class="tb-num" min="0" max="23" value="8" />
+                  <span class="muted small">点 · 单帖最多互动</span>
+                  <input type="number" id="tbMaxTurns" class="tb-num" min="1" max="20" value="4" />
+                  <span class="muted small">轮</span>
+                  <button class="btn-v2 ghost sm" id="btnTbSaveAdv">保存微调</button>
+                </div>
+
+                <div class="qz-lbl" style="margin-top:12px">贴吧说话风格（由小汐与老大完全自由决定 · 留空 = 完全随性）</div>
+                <div class="tb-inline-row">
+                  <input type="text" id="tbVoiceStyleInput" class="tb-input" maxlength="300" placeholder="留空表示完全随性；也可直接私聊让小汐自己改写…" />
+                  <button class="btn-v2 primary sm" id="btnTbSaveStyle">保存风格</button>
+                  <button class="btn-v2 ghost sm" id="btnTbClearStyle" title="清空固定风格限制，让小汐完全按心情发挥">清空随性</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 四大子页导航 -->
+          <div class="tb-subbar">
+            <div class="seg" id="tbSubTabs">
+              <button class="active" data-pane="browse">📋 逛吧与看帖直回</button>
+              <button data-pane="compose">✍️ 发新主贴</button>
+              <button data-pane="replies">📬 回复我的</button>
+              <button data-pane="diary">📜 行动日记与草稿</button>
+            </div>
+            <div class="muted small" id="tbSubHint">App 通道支持发图/表情包、emoji 与原生黄豆表情 #(滑稽)</div>
+          </div>
+
+          <!-- 子页 1：逛吧列表 + 全帖详情 + 直回/小汐拟稿 -->
+          <div class="tb-pane active" data-tb-pane="browse">
+            <div class="tb-browse-layout">
+              <div class="card v2 tb-list-card">
+                <div class="tb-card-bar">
+                  <select id="tbBarSelect" class="tb-select"></select>
+                  <button class="btn-v2 ghost sm" id="btnTbPrevPage">上一页</button>
+                  <span class="muted small" id="tbPageLabel">第 1 页</span>
+                  <button class="btn-v2 ghost sm" id="btnTbNextPage">下一页</button>
+                  <button class="btn-v2 primary sm" id="btnTbLoadList">拉取首页</button>
+                </div>
+                <div class="tb-thread-list" id="tbThreadList">
+                  <div class="muted small" style="padding:18px;text-align:center">点击「拉取首页」或切换白名单吧查看最新帖子</div>
+                </div>
+              </div>
+
+              <div class="card v2 tb-detail-card">
+                <div id="tbThreadEmpty" class="muted small" style="padding:36px 18px;text-align:center">
+                  👈 在左侧点选任意帖子，即可查看完整 1 楼正文、高清原图、高赞热楼与楼中楼，并让小汐拟稿或直接回帖
+                </div>
+                <div id="tbThreadView" hidden>
+                  <div class="tb-det-head">
+                    <div>
+                      <h3 id="tbDetTitle" style="margin:0 0 4px">--</h3>
+                      <div class="muted small" id="tbDetMeta">--</div>
+                    </div>
+                    <div class="btn-group">
+                      <a class="btn-v2 ghost sm" id="tbDetLink" href="#" target="_blank" rel="noopener">↗ 原帖</a>
+                      <button class="btn-v2 primary sm" id="btnTbAiDraftReply">🤖 小汐现写草稿</button>
+                    </div>
+                  </div>
+                  <div class="tb-ai-note" id="tbAiDraftMeta" hidden></div>
+                  <div class="tb-floor1" id="tbDetFloor1"></div>
+                  <div class="tb-img-row" id="tbDetImgs" hidden></div>
+
+                  <!-- 回帖/楼中楼编辑器 -->
+                  <div class="tb-composer-box">
+                    <div class="tb-inline-row" style="justify-content:space-between;margin-bottom:6px">
+                      <span class="qz-lbl" style="margin:0" id="tbReplyModeLbl">回复主楼（支持配图 / 表情包 / 黄豆表情）</span>
+                      <button class="btn-v2 ghost sm" id="btnTbResetReplyFloor" hidden>切回主楼</button>
+                    </div>
+                    <textarea id="tbReplyText" class="tb-textarea" rows="3" placeholder="输入回复正文，或点上方「🤖 小汐现写草稿」自动生成…"></textarea>
+                    <div class="tb-emoji-bar" data-target="tbReplyText">
+                      <span class="muted small">快捷表情：</span>
+                      <button type="button" class="tb-emo-btn" data-ins="#(滑稽)">#(滑稽)</button>
+                      <button type="button" class="tb-emo-btn" data-ins="#(流汗滑稽)">#(流汗滑稽)</button>
+                      <button type="button" class="tb-emo-btn" data-ins="#(阴险)">#(阴险)</button>
+                      <button type="button" class="tb-emo-btn" data-ins="#(笑眼)">#(笑眼)</button>
+                      <button type="button" class="tb-emo-btn" data-ins="#(喷)">#(喷)</button>
+                      <button type="button" class="tb-emo-btn" data-ins="#(乖)">#(乖)</button>
+                      <button type="button" class="tb-emo-btn" data-ins="😂">😂</button>
+                      <button type="button" class="tb-emo-btn" data-ins="🐟">🐟</button>
+                    </div>
+                    <div class="tb-inline-row" style="margin-top:8px">
+                      <input type="text" id="tbReplyMeme" class="tb-input" placeholder="可选：按画面词自动配表情包（如：无语翻白眼）" />
+                      <button type="button" class="btn-v2 ghost sm" id="btnTbReplyPickMedia">🖼️ 选图库/表情包</button>
+                      <button type="button" class="btn-v2 primary sm" id="btnTbSendReply">🚀 发送回帖</button>
+                    </div>
+                    <div class="tb-picked-imgs" id="tbReplyPickedImgs"></div>
+                  </div>
+
+                  <div class="tb-floors-wrap">
+                    <div class="qz-lbl" style="margin-top:12px">高赞热楼 &amp; 前排楼层（点「回这层」可切换楼中楼）</div>
+                    <div id="tbDetFloors"></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 子页 2：发新主贴 -->
+          <div class="tb-pane" data-tb-pane="compose">
+            <div class="card v2" style="padding:18px">
+              <div class="tb-inline-row" style="margin-bottom:10px">
+                <select id="tbPostBarSelect" class="tb-select"></select>
+                <input type="text" id="tbPostTopicHint" class="tb-input" placeholder="可选：给小汐一个想聊的话题方向（留空则按她最近见闻与本吧氛围自由发挥）" />
+                <button class="btn-v2 primary sm" id="btnTbAiDraftThread">✨ 小汐构思标题正文</button>
+              </div>
+              <div class="tb-inline-row" style="margin-bottom:8px">
+                <input type="text" id="tbPostTitle" class="tb-input" maxlength="30" placeholder="主贴标题（4~30 字）" />
+                <span class="muted small" id="tbPostTitleCount">0/30</span>
+              </div>
+              <textarea id="tbPostContent" class="tb-textarea" rows="5" placeholder="主贴 1 楼正文（支持 emoji 与贴吧原生黄豆表情如 #(滑稽)）…"></textarea>
+              <div class="tb-emoji-bar" data-target="tbPostContent">
+                <span class="muted small">快捷表情：</span>
+                <button type="button" class="tb-emo-btn" data-ins="#(滑稽)">#(滑稽)</button>
+                <button type="button" class="tb-emo-btn" data-ins="#(流汗滑稽)">#(流汗滑稽)</button>
+                <button type="button" class="tb-emo-btn" data-ins="#(阴险)">#(阴险)</button>
+                <button type="button" class="tb-emo-btn" data-ins="#(笑眼)">#(笑眼)</button>
+                <button type="button" class="tb-emo-btn" data-ins="#(喷)">#(喷)</button>
+                <button type="button" class="tb-emo-btn" data-ins="#(乖)">#(乖)</button>
+                <button type="button" class="tb-emo-btn" data-ins="😂">😂</button>
+                <button type="button" class="tb-emo-btn" data-ins="🐟">🐟</button>
+              </div>
+              <div class="tb-inline-row" style="margin-top:10px">
+                <input type="text" id="tbPostMeme" class="tb-input" placeholder="可选：自动配表情包关键词" />
+                <button type="button" class="btn-v2 ghost sm" id="btnTbPostPickMedia">🖼️ 从安全图库选图（最多 3 张）</button>
+                <button type="button" class="btn-v2 primary" id="btnTbPublishThread">🚀 发布新主贴</button>
+              </div>
+              <div class="tb-picked-imgs" id="tbPostPickedImgs"></div>
+              <div class="tb-ai-note" id="tbPostResultBox" hidden style="margin-top:10px"></div>
+            </div>
+          </div>
+
+          <!-- 子页 3：回复我的 -->
+          <div class="tb-pane" data-tb-pane="replies">
+            <div class="card v2" style="padding:16px">
+              <div class="tb-card-bar" style="margin-bottom:10px">
+                <span class="qz-lbl" style="margin:0">白名单吧「回复我的」通知</span>
+                <div class="btn-group">
+                  <button class="btn-v2 ghost sm" id="btnTbLoadReplies">🔄 拉取最新通知</button>
+                  <button class="btn-v2 primary sm" id="btnTbAutoHandleReplies">🤖 让小汐主脑一键判断回复</button>
+                </div>
+              </div>
+              <div id="tbRepliesList" class="tb-diary-list">
+                <div class="muted small" style="padding:16px;text-align:center">点击「拉取最新通知」查看白名单吧内谁回复了你</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 子页 4：行动日记与草稿 -->
+          <div class="tb-pane" data-tb-pane="diary">
+            <div class="card v2" style="padding:16px">
+              <div class="tb-card-bar" style="margin-bottom:10px">
+                <input type="text" id="tbDiaryFilter" class="tb-input" placeholder="按吧名、标题或草稿关键词筛选…" style="max-width:320px" />
+                <span class="muted small" id="tbDiaryCount">0 条记录</span>
+              </div>
+              <div id="tbDiaryList" class="tb-diary-list"></div>
+            </div>
+          </div>
+
+          <!-- 安全图库/表情包挑选弹窗 -->
+          <div class="modal-backdrop" id="tbMediaModal" hidden>
+            <div class="modal-box" style="max-width:720px;width:92vw;text-align:left">
+              <button class="modal-close" id="btnTbCloseMedia">×</button>
+              <h3 style="margin:0 0 8px">选择要发到贴吧的安全图片（表情包 / 画作 / 自拍）</h3>
+              <div class="tb-inline-row" style="margin-bottom:10px">
+                <input type="text" id="tbMediaSearch" class="tb-input" placeholder="输入表情语义搜小汐表情包（留空显示最近表情包/画作/自拍）…" />
+                <button class="btn-v2 primary sm" id="btnTbMediaSearch">搜索</button>
+              </div>
+              <div class="tb-media-grid" id="tbMediaGrid"></div>
+            </div>
+          </div>
+        </section>
+
+      </main>
+      <nav class="mobile-tabbar" id="mobileTabbar" aria-label="快捷导航">
+        <button class="mt-btn active" type="button" data-goto="home"><svg class="ic"><use href="#i-home"/></svg><span>首页</span></button>
+        <button class="mt-btn" type="button" data-goto="gallery"><svg class="ic"><use href="#i-image"/></svg><span>画廊</span></button>
+        <button class="mt-btn" type="button" data-goto="video"><svg class="ic"><use href="#i-film"/></svg><span>影像</span></button>
+        <button class="mt-btn" type="button" data-goto="studio"><svg class="ic"><use href="#i-server"/></svg><span>算力</span></button>
+        <button class="mt-btn" type="button" id="btnMobileMore"><svg class="ic"><use href="#i-menu"/></svg><span>更多</span></button>
+      </nav>
+    </div>
+  </div>
+
+  <!-- ======================= 灯箱（作品详情） ======================= -->
+  <div class="lightbox" id="lightbox" hidden>
+    <div class="lb-backdrop" data-lb-close></div>
+    <div class="lb-shell">
+      <div class="lb-stage" id="lbStage">
+        <button class="lb-nav prev" id="lbPrev" title="上一张 (←)"><svg class="ic"><use href="#i-left"/></svg></button>
+        <div class="lb-media" id="lbMedia"></div>
+        <button class="lb-nav next" id="lbNext" title="下一张 (→)"><svg class="ic"><use href="#i-right"/></svg></button>
+        <div class="lb-counter" id="lbCounter">1 / 1</div>
+        <div class="lb-zoom-hint" id="lbZoomHint">单击放大 · 拖动平移</div>
+      </div>
+      <aside class="lb-side" id="lbSide">
+        <div class="lb-side-head">
+          <div>
+            <div class="lb-source" id="lbSource">--</div>
+            <h3 id="lbTitle">--</h3>
+            <div class="lb-time" id="lbTime">--</div>
+          </div>
+          <button class="icon-btn" data-lb-close title="关闭 (Esc)"><svg class="ic"><use href="#i-x"/></svg></button>
+        </div>
+        <div class="lb-actions">
+          <a class="btn-v2 primary" id="lbDownload" href="#" download><svg class="ic"><use href="#i-download"/></svg><span>下载原图</span></a>
+          <button class="btn-v2 ghost" id="lbReveal"><svg class="ic"><use href="#i-folder"/></svg><span>所在位置</span></button>
+          <button class="btn-v2 ghost" id="lbMore" title="更多"><span>⋯</span></button>
+        </div>
+        <div class="lb-more" id="lbMoreMenu" hidden>
+          <button id="lbCopyPath"><svg class="ic sm"><use href="#i-copy"/></svg>复制文件路径</button>
+          <button id="lbReuse"><svg class="ic sm"><use href="#i-wand"/></svg>用这组参数再画</button>
+          <button id="lbAnimate"><svg class="ic sm"><use href="#i-film"/></svg>用它做图生视频</button>
+          <button id="lbQzone"><svg class="ic sm"><use href="#i-send"/></svg>发到 QQ 空间</button>
+          <button id="lbCopyWorkflow"><svg class="ic sm"><use href="#i-nodes"/></svg>复制 API 工作流 JSON</button>
+          <button id="lbDelete" class="danger"><svg class="ic sm"><use href="#i-trash"/></svg>移到回收站</button>
+        </div>
+        <div class="lb-scroll" id="lbDetail"></div>
+      </aside>
+    </div>
+  </div>
+
+  <!-- ======================= 首帧选择器 ======================= -->
+  <div class="picker" id="framePicker" hidden>
+    <div class="lb-backdrop" data-picker-close></div>
+    <div class="picker-box">
+      <div class="picker-head">
+        <h3>从画廊选择一张图</h3>
+        <label class="search-box"><svg class="ic sm"><use href="#i-search"/></svg><input type="text" id="pickerSearch" placeholder="搜索…" /></label>
+        <button class="icon-btn" data-picker-close><svg class="ic"><use href="#i-x"/></svg></button>
+      </div>
+      <div class="picker-grid" id="pickerGrid"></div>
+    </div>
+  </div>
+
+  <!-- ======================= 任务托盘 ======================= -->
+  <div class="job-tray" id="jobTray"></div>
+
+  <!-- Meme Preview & Editor Modal -->
+  <div class="modal-backdrop" id="memeModal" hidden>
+    <div class="modal-box meme-modal-box">
+      <button class="modal-close" id="btnCloseModal">×</button>
+      <img id="modalImg" src="" alt="表情包预览" />
+      <h3 id="modalTitle"></h3>
+      <div class="sub-row" id="modalMetaLine" style="margin-bottom:6px"></div>
+      <div class="meme-modal-form">
+        <label class="toggle-lbl" style="justify-content:center;margin-bottom:6px">
+          <input type="checkbox" id="modalEnabledChk" checked />
+          <span>允许小汐在聊天时选用这张表情包</span>
+        </label>
+        <input type="text" id="modalDescInput" placeholder="表情画面与语义描述..." />
+        <input type="text" id="modalTagsInput" placeholder="场景标签（逗号分隔，如：委屈, 抱抱, 贴贴）..." />
+        <div class="btn-group" style="justify-content:center;margin-top:6px">
+          <button class="btn-primary tiny" id="btnSaveMemeEdit">💾 保存修改</button>
+        </div>
+      </div>
+      <div class="tag-wall" id="modalTags" style="margin-top:8px;justify-content:center"></div>
+    </div>
+  </div>
+
+  <!-- Plugin Mirror Full Detail Modal -->
+  <div class="pm-modal-backdrop" id="pmDetailModal" hidden>
+    <div class="pm-modal-box">
+      <div class="pm-det-header">
+        <div class="pm-det-title-group">
+          <div class="pm-det-logo" id="pmDetLogoWrap"></div>
+          <div>
+            <h3 id="pmDetTitle">插件详情</h3>
+            <div class="muted small" id="pmDetSub">--</div>
+          </div>
+        </div>
+        <div class="ss-actions-bar">
+          <button type="button" class="btn-v2 ghost sm pm-fav-btn" id="btnPmDetFav">☆ 收藏</button>
+          <button type="button" class="btn-v2 ghost sm" id="btnPmRefreshDetail">🔄 实时重抓详情</button>
+          <button type="button" class="icon-btn" id="btnPmCloseDetail"><svg class="ic"><use href="#i-x"/></svg></button>
+        </div>
+      </div>
+
+      <div class="pm-det-handoff-bar">
+        <input type="text" id="pmHandoffNote" class="pm-handoff-input" placeholder="给 AGY 留一句备注/想重点看的问题（如：看看这个插件怎么实现记忆/交互，能不能借鉴给小汐）" />
+        <button type="button" class="btn-v2 primary sm" id="btnPmRunAgyReview">🧠 让本地 AGY 立即深度评估（免费）</button>
+        <button type="button" class="btn-v2 ghost sm" id="btnPmDetHandoff">📌 加入「交给 AGY 看」清单</button>
+      </div>
+      <div class="ss-job-banner" id="pmDetReviewBanner" hidden style="margin:0 18px 8px"></div>
+
+      <div class="pm-det-scroll">
+        <div class="pm-det-links" id="pmDetLinks"></div>
+        <div class="pm-det-meta-grid" id="pmDetMetaGrid"></div>
+        <div class="pm-det-gallery" id="pmDetGallery" hidden></div>
+
+        <div class="seg pm-det-tabs" id="pmDetTabBar">
+          <button class="active" data-dtab="readme">📖 完整图文 README</button>
+          <button data-dtab="tools" hidden>🛠️ 工具与事件</button>
+          <button data-dtab="comments" hidden>💬 社区评论</button>
+          <button data-dtab="changelog">📝 更新日志</button>
+          <button data-dtab="review">🧠 AGY 评估</button>
+        </div>
+        <div class="pm-det-body" id="pmDetBody"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toastBox" hidden></div>
+  <script type="module" src="/cabin.js"></script>
+  <script src="/app.js?v=20261205b"></script>
+  <script src="/studio.js?v=20261207c"></script>
+  <script src="/plugin_mirror.js?v=20261207c"></script>
+  <script src="/observability.js?v=20261207a"></script>
+  <script src="/tieba.js?v=20261208a"></script>
+</body>
+</html>

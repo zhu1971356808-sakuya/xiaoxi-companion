@@ -1,0 +1,37 @@
+# ==============================================================================
+# XiaoXi Digital Companion — Python Dependencies (Python 3.11+ / 3.12 recommended)
+# ==============================================================================
+# Install core first:
+#   pip install -r requirements.txt
+# (Optional subsystem packages are clearly annotated below and can be omitted
+#  if you don't use those specific channels.)
+
+# --- Core Brain, Gateway, Observatory & Image Processing ---
+websockets>=13.0
+httpx>=0.27.0
+requests>=2.32.0
+Pillow>=10.4.0
+numpy>=1.26.0
+google-genai>=1.0.0
+
+# --- Web Reading, Search & QR Code Login (Bilibili / Observatory) ---
+trafilatura>=1.12.0
+qrcode>=7.4.2
+
+# --- Voice TTS / Local STT (QQ Voice Bars & Minecraft Voice) ---
+edge-tts>=6.1.12
+# Optional local STT / audio:
+# sherpa-onnx>=1.10.0
+
+# --- Bilibili Integration (Optional: bili_account / bili_watch / bili_life_daemon) ---
+bilibili-api-python>=16.3.0
+
+# --- Vision, OCR & Screen/Emulator Automation (Optional: xiaoxi_phone / meme / mc) ---
+opencv-python-headless>=4.10.0
+mss>=9.0.1
+onnxruntime>=1.19.0
+rapidocr-onnxruntime>=1.3.24
+
+# --- Utility (Pinyin matching / SVG rasterization for Observatory & Stickers) ---
+pypinyin>=0.52.0
+resvg-py>=0.2.0

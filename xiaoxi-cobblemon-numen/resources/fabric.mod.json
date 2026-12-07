@@ -1,0 +1,28 @@
+{
+  "schemaVersion": 1,
+  "id": "xiaoxi_cobblemon_numen",
+  "version": "2.2.0",
+  "name": "XiaoXi Cobblemon Numen Bridge",
+  "description": "Bridges Cobblemon 1.8.1, Full Modpack (Refined Storage + Cobblemon Smartphone + Fabric Transfer + Vein Mine + GUI), Sentence-by-Sentence Chat Splitting, and Full YSM Interactive/Gift/Carry Animations directly into Numen.",
+  "authors": [
+    "XiaoXi Studio"
+  ],
+  "license": "MIT",
+  "environment": "*",
+  "mixins": [
+    "xiaoxi_cobblemon_numen.mixins.json"
+  ],
+  "entrypoints": {
+    "main": [
+      "com.xiaoxi.cobblenumen.XiaoXiCobbleNumenMod"
+    ]
+  },
+  "depends": {
+    "fabricloader": ">=0.16.0",
+    "minecraft": "1.21.1",
+    "java": ">=21",
+    "fabric-api": "*",
+    "numen_api": "*",
+    "cobblemon": "*"
+  }
+}

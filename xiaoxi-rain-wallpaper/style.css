@@ -1,0 +1,404 @@
+:root {
+  --glass-bg: rgba(12, 22, 48, 0.48);
+  --glass-bg-strong: rgba(14, 26, 56, 0.72);
+  --glass-border: rgba(147, 197, 253, 0.24);
+  --glass-glow: rgba(96, 165, 250, 0.18);
+  --text-main: #eff6ff;
+  --text-sub: #b6d0f2;
+  --accent: #7dd3fc;
+  --accent-warm: #fde68a;
+  --ok: #6ee7b7;
+  --offline: #94a3b8;
+  --taskbar-pad: 58px;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+html,
+body {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: #0a1228;
+  color: var(--text-main);
+  font-family: 'Segoe UI', 'PingFang SC', 'Microsoft YaHei UI', sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+#stage {
+  position: relative;
+  width: 100vw;
+  height: 100vh;
+  overflow: hidden;
+  background: #0a1228;
+}
+
+.scene-video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0;
+  transition: opacity 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+  pointer-events: none;
+  will-change: opacity;
+}
+
+.scene-video.active {
+  opacity: 1;
+}
+
+/* Subtle interactive hotspot over XiaoXi in each scene */
+#petHotspot {
+  position: absolute;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  z-index: 4;
+  border-radius: 28px;
+  outline: none;
+}
+
+#petHotspot:focus-visible {
+  box-shadow: 0 0 0 2px rgba(125, 211, 252, 0.55);
+}
+
+/* Floating sparkle / heart particles on pat or feed */
+#fxLayer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+  z-index: 6;
+}
+
+.fx-particle {
+  position: absolute;
+  font-size: 20px;
+  line-height: 1;
+  color: #bae6fd;
+  text-shadow: 0 0 12px rgba(125, 211, 252, 0.85);
+  animation: fxFloat 1.25s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  will-change: transform, opacity;
+}
+
+.fx-particle.warm {
+  color: #fef08a;
+  text-shadow: 0 0 12px rgba(253, 224, 71, 0.8);
+}
+
+@keyframes fxFloat {
+  0% {
+    transform: translate(-50%, -50%) scale(0.55) rotate(-8deg);
+    opacity: 0;
+  }
+  18% {
+    opacity: 1;
+  }
+  100% {
+    transform: translate(calc(-50% + var(--dx, 0px)), calc(-50% - 76px)) scale(1.15)
+      rotate(var(--rot, 10deg));
+    opacity: 0;
+  }
+}
+
+/* Top-left cozy blue-glass status capsule */
+#hudPill {
+  position: absolute;
+  top: 20px;
+  left: 22px;
+  z-index: 10;
+  min-width: 248px;
+  max-width: 340px;
+  padding: 11px 14px;
+  border-radius: 16px;
+  background: var(--glass-bg);
+  border: 1px solid var(--glass-border);
+  box-shadow:
+    0 10px 30px rgba(4, 10, 28, 0.35),
+    inset 0 1px 0 rgba(224, 242, 254, 0.12);
+  backdrop-filter: blur(14px) saturate(130%);
+  -webkit-backdrop-filter: blur(14px) saturate(130%);
+  transition: opacity 0.3s ease, transform 0.3s ease;
+}
+
+#hudPill.dimmed {
+  opacity: 0.78;
+}
+
+#hudPill:hover {
+  opacity: 1;
+}
+
+.hud-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.hud-identity {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.status-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--offline);
+  box-shadow: 0 0 8px rgba(148, 163, 184, 0.6);
+  flex: none;
+  transition: background 0.3s ease, box-shadow 0.3s ease;
+}
+
+.status-dot.live {
+  background: var(--ok);
+  box-shadow: 0 0 10px rgba(110, 231, 183, 0.85);
+}
+
+.status-dot.local {
+  background: var(--accent);
+  box-shadow: 0 0 10px rgba(125, 211, 252, 0.85);
+}
+
+.hud-name {
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  color: var(--text-main);
+}
+
+.hud-mood {
+  font-size: 12px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: rgba(125, 211, 252, 0.16);
+  border: 1px solid rgba(125, 211, 252, 0.28);
+  color: #e0f2fe;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 120px;
+}
+
+.hud-scene-tag {
+  font-size: 11px;
+  color: var(--text-sub);
+  white-space: nowrap;
+  opacity: 0.92;
+}
+
+.hud-meters {
+  margin-top: 8px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 11px;
+  color: var(--text-sub);
+  font-variant-numeric: tabular-nums;
+}
+
+.meter-wrap {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex: 1;
+}
+
+.meter-bar {
+  flex: 1;
+  height: 4px;
+  border-radius: 999px;
+  background: rgba(148, 163, 184, 0.22);
+  overflow: hidden;
+}
+
+.meter-fill {
+  display: block;
+  height: 100%;
+  width: 85%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #60a5fa, #7dd3fc);
+  box-shadow: 0 0 8px rgba(125, 211, 252, 0.55);
+  transition: width 0.5s ease;
+}
+
+.hud-reason {
+  margin-top: 6px;
+  font-size: 11.5px;
+  line-height: 1.4;
+  color: rgba(219, 234, 254, 0.86);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.hud-reason:empty {
+  display: none;
+}
+
+/* Top-center whisper toast (sits neatly near the upper curtain, never covers character) */
+#whisperToast {
+  position: absolute;
+  top: 22px;
+  left: 50%;
+  transform: translate(-50%, -10px);
+  z-index: 12;
+  max-width: min(520px, 56vw);
+  padding: 9px 16px;
+  border-radius: 999px;
+  background: var(--glass-bg-strong);
+  border: 1px solid rgba(147, 197, 253, 0.34);
+  box-shadow:
+    0 12px 32px rgba(4, 10, 28, 0.42),
+    0 0 20px var(--glass-glow);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  font-size: 12.5px;
+  color: var(--text-main);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.4s ease, transform 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+#whisperToast.visible {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+
+.whisper-tag {
+  flex: none;
+  font-size: 11px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: rgba(125, 211, 252, 0.18);
+  color: #bae6fd;
+}
+
+.whisper-text {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Bottom-right hover-revealed quick dock */
+#actionDock {
+  position: absolute;
+  right: 22px;
+  bottom: 22px;
+  z-index: 10;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 8px;
+  opacity: 0.32;
+  transition: opacity 0.28s ease, bottom 0.25s ease;
+}
+
+#stage[data-avoid-taskbar='true'] #actionDock {
+  bottom: var(--taskbar-pad);
+}
+
+#actionDock:hover,
+#actionDock:focus-within,
+#actionDock.pinned {
+  opacity: 0.98;
+}
+
+.dock-bar {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 8px;
+  border-radius: 999px;
+  background: var(--glass-bg);
+  border: 1px solid var(--glass-border);
+  box-shadow: 0 10px 28px rgba(4, 10, 28, 0.36);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+}
+
+.dock-btn {
+  appearance: none;
+  border: 1px solid transparent;
+  background: rgba(147, 197, 253, 0.1);
+  color: var(--text-main);
+  font: inherit;
+  font-size: 12px;
+  padding: 5px 11px;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: background 0.2s ease, border-color 0.2s ease, transform 0.12s ease;
+  white-space: nowrap;
+}
+
+.dock-btn:hover {
+  background: rgba(125, 211, 252, 0.24);
+  border-color: rgba(125, 211, 252, 0.36);
+}
+
+.dock-btn:active {
+  transform: scale(0.95);
+}
+
+.dock-btn.active {
+  background: rgba(125, 211, 252, 0.28);
+  border-color: rgba(186, 230, 253, 0.55);
+  color: #f0f9ff;
+}
+
+.scene-menu {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 5px;
+  padding: 6px 8px;
+  border-radius: 14px;
+  background: var(--glass-bg-strong);
+  border: 1px solid var(--glass-border);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+}
+
+.scene-menu[hidden],
+#hudPill[hidden],
+#actionDock[hidden] {
+  display: none;
+}
+
+.scene-chip {
+  appearance: none;
+  border: 1px solid rgba(147, 197, 253, 0.18);
+  background: rgba(30, 48, 92, 0.45);
+  color: var(--text-sub);
+  font: inherit;
+  font-size: 11.5px;
+  padding: 4px 9px;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: background 0.18s ease, color 0.18s ease, border-color 0.18s ease;
+}
+
+.scene-chip:hover {
+  color: var(--text-main);
+  border-color: rgba(125, 211, 252, 0.45);
+}
+
+.scene-chip.selected {
+  background: rgba(125, 211, 252, 0.28);
+  border-color: rgba(186, 230, 253, 0.65);
+  color: #ffffff;
+}
